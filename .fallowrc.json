@@ -20,7 +20,6 @@
   "ignoreBinaries": ["dot"],
   "ignoreDependencies": [
       "@golar/vue",
-      "typedoc-plugin-missing-exports",
       "@eslint/config-inspector",
       "@oxlint/migrate",
       "@rollup/plugin-node-resolve",
@@ -32,7 +31,6 @@
       "vue-docgen-cli"
   ],
   "ignoreUnresolvedImports": ["./vuetify/style/layers.css"],
-  "usedClassMembers": [{"extends": "SceneManager", "members": ["*"]}],
   "duplicates": {
     // Hide pair-only clones; focus on widespread copy-paste
     // worth refactoring. Lower to 2 to report every duplicate pair.
