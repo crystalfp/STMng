@@ -527,13 +527,39 @@ const disabled = computed(() => (theme.value === "light" ? "#1010104D" : "#FFFFF
   width: 100%;
 }
 
-.sub-tt {grid-area: tt;}
-.sub-tl {grid-area: tl; background-color: blue;}
-.sub-tr {grid-area: tr; background-color: green;}
-.sub-cl {grid-area: cl; overflow-y: auto; margin-bottom: 10px;}
-.sub-cr {grid-area: cr; overflow-y: auto; margin-bottom: 10px;}
-.sub-bl {grid-area: bl;}
-.sub-br {grid-area: br;}
+.sub-tt {
+  grid-area: tt;
+}
+
+.sub-tl {
+  grid-area: tl;
+  background-color: blue;
+}
+
+.sub-tr {
+  grid-area: tr;
+  background-color: green;
+}
+
+.sub-cl {
+  grid-area: cl;
+  overflow-y: auto;
+  margin-bottom: 10px;
+}
+
+.sub-cr {
+  grid-area: cr;
+  overflow-y: auto;
+  margin-bottom: 10px;
+}
+
+.sub-bl {
+  grid-area: bl;
+}
+
+.sub-br {
+  grid-area: br;
+}
 
 .selected {
   background-color: rgb(var(--v-theme-surface-variant), 0.3);

@@ -985,10 +985,28 @@ const border = computed(() => (theme.value === "light" ? "#808080" : "#B3B3B3"))
   padding: 10px 10px 10px 15px;
 }
 
-.tr {grid-area: tr; margin-left: 10px;}
-.cr {grid-area: cr; margin-right: 0; margin-left: 10px; overflow-y: auto;}
-.bb {grid-area: bb; padding: 10px 20px 0 0;}
-.vv {grid-area: vv; margin-right: 30px; border: 1px solid v-bind(border);}
+.tr {
+  grid-area: tr;
+  margin-left: 10px;
+}
+
+.cr {
+  grid-area: cr;
+  margin-right: 0;
+  margin-left: 10px;
+  overflow-y: auto;
+}
+
+.bb {
+  grid-area: bb;
+  padding: 10px 20px 0 0;
+}
+
+.vv {
+  grid-area: vv;
+  margin-right: 30px;
+  border: 1px solid v-bind(border);
+}
 
 .list-item {
   border: 1px solid transparent;

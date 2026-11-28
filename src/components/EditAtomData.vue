@@ -465,8 +465,13 @@ const exportData = (): void => {
   padding: 10px;
 }
 
-.ls {grid-area: ls;}
-.rt {grid-area: rt;}
+.ls {
+  grid-area: ls;
+}
+
+.rt {
+  grid-area: rt;
+}
 
 .ls-container {
   height: 100%;
