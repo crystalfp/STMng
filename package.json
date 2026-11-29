@@ -91,7 +91,7 @@
     "eslint-plugin-unicorn": "^80.0.0",
     "eslint-plugin-vue": "^10.12.1",
     "fallow": "^3.50.0",
-    "fallow-type-aware": "^3.50.0",
+    "fallow-type-aware": "^3.51.0",
     "golar": "^0.1.11",
     "node-addon-api": "^8.9.2",
     "node-gyp": "^13.1.0",
