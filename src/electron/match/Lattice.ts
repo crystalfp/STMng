@@ -937,6 +937,7 @@ export const getNiggliReducedLattice = (lattice: number[][], tol = 1e-5): number
  * @returns A full Pymatgen Lattice
  */
 export const matrixToLattice = (matrix: number[][]): Lattice => {
+
 	return {
 			matrix,
 			a: Math.hypot(matrix[0][0], matrix[0][1], matrix[0][2]),

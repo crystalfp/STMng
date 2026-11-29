@@ -29,7 +29,7 @@ import {getAtomData, getAtomicSymbol} from "../modules/AtomData";
 import {markDuplicates} from "../modules/MarkDuplicates";
 import {hasNoUnitCell} from "../modules/Helpers";
 import {sendToClient} from "../modules/ToClient";
-import {getStructure, collectionsGetNearestStructures, getMetadata} from "../modules/StructureCollection";
+import {getStructure, collectionsGetNearestStructures, getMetadata, getMetadataAtPosition} from "../modules/StructureCollection";
 import {fingerprintingOganovValle} from "../fingerprint/OganovValleFingerprint";
 import type {Structure, ChannelDefinition, CtrlParams, Atom, Crystal,
 			 PrototypeAtomsData, FingerprintingParameters} from "@/types";
@@ -279,12 +279,11 @@ export class FindSimilar extends NodeCore {
 			const len = Math.min(idx.length, this.state.numberMatches);
 			for(let i=0; i < len; ++i) {
 
-				const id = idx[i];
-				const entry = getMetadata(id);
+				const entry = getMetadataAtPosition(idx[i]);
 				if(!entry) continue;
 
 				this.titleCollections.push(entry.title);
-				this.idCollections.push(id);
+				this.idCollections.push(entry.id);
 				this.distances.push(-1);
 				this.colors.push("#00FF00");
 
