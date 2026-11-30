@@ -760,3 +760,41 @@ converted to `true`/`false`, numbers, JSON arrays/objects, or kept as text.
 
 This is the intended way to expose a **new** node option immediately: use
 `--node_option` first, and add a friendly flag later only if it is used often.
+
+---
+
+## 10. Linux and headless machines
+
+The same command line works with the AppImage, only the executable name changes:
+
+```bash
+chmod +x STMng-1.71.0.AppImage
+./STMng-1.71.0.AppImage --reader POSCAR --input_file Fe2O3.vasp --output_file Fe2O3.png
+```
+
+A desktop with a working GPU needs nothing else. On a server, in a container or
+under a batch scheduler there is no GL driver: batch mode asks Chromium for the
+software rasteriser automatically, so the renderer still produces the image.
+When the kernel does not allow the Chromium sandbox (containers, some WSL
+setups) add the switch through `-x`:
+
+```bash
+./STMng-1.71.0.AppImage -x no-sandbox --reader POSCAR \
+    --input_file Fe2O3.vasp --output_file Fe2O3.png
+```
+
+`-x` takes a comma separated list of extra Chromium switches, for example
+`-x "no-sandbox,disable-dev-shm-usage"` on a machine with a small `/dev/shm`.
+
+The AppImage unpacks itself into a temporary directory on start; to run it from
+a read-only location or to inspect the payload use
+`./STMng-1.71.0.AppImage --appimage-extract` and run `squashfs-root/stm-ng`.
+
+Notes specific to Linux:
+
+* the native addon is `resources/app.asar.unpacked/build/Release/native.node`
+  and needs `libsymspg.so.2`, which the AppImage puts in its root and exposes
+  through `LD_LIBRARY_PATH`; when you run the unpacked directory by hand, set
+  `LD_LIBRARY_PATH=$PWD` first;
+* `%TEMP%`/`$TMPDIR` handling and the transparency of the output are the same
+  as on Windows.

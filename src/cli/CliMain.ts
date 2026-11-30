@@ -87,6 +87,12 @@ export const prepareCliSession = (outputFile: string): string => {
 
             app.commandLine.appendSwitch("disable-http-cache");
             app.commandLine.appendSwitch("disable-gpu-shader-disk-cache");
+
+            // Headless machines (servers, containers, Slurm nodes) have no GL
+            // driver: let Chromium fall back to the software rasteriser instead
+            // of failing with "Error creating WebGL context"
+            app.commandLine.appendSwitch("enable-unsafe-swiftshader");
+
             return cliUserData;
         }
         catch(error) {
