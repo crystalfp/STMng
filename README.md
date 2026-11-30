@@ -29,6 +29,28 @@ A quick video tutorial [is available](https://www.youtube.com/watch?v=2t7hD9XwIN
 
 You can access the documentation from within STMng with the F1 key. Specifically, you can access the documentation of the selected node by pushing Ctrl-F1. As soon as I understand how to create GitHub pages, I will put also this documentation online.
 
+### Command line (batch) mode
+
+STMng can also render a structure without opening the interactive window, with a
+transparent background by default. The extension of `--output_file` selects a
+still image or a movie of the structure turning around an axis:
+
+```
+STMng.exe --reader POSCAR --input_file Fe2O3.vasp --output_file Fe2O3.png ^
+          --find_symmetries True --standardize_cell True --find_symm_tolerance 0.02
+
+STMng.exe --reader POSCAR --input_file Fe2O3.vasp --output_file Fe2O3.mp4 ^
+          --frames 150 --fps 30 --width 1920 --height 1080
+```
+
+Every option of the nodes (symmetries, cell, bonds, polyhedra, slicer,
+structure rendering, camera, lights) is available from the command line, and
+any other node state field can be set with `--node_option <type>.<field>=<value>`.
+Movies add `--frames`, `--fps`, `--rotation`, `--orbit_axis` and `--pingpong`.
+Run `STMng.exe --help` for the list and see
+**[src/cli/README-CLI.md](src/cli/README-CLI.md)** for the complete reference
+with more than sixty examples.
+
 ## Installation
 
 ### Windows (Windows 11)

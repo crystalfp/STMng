@@ -23,6 +23,7 @@
  * along with STMng. If not, see https://gnu.org/licenses/ .
  */
 import path from "node:path";
+import {existsSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {app} from "electron";
 
@@ -43,5 +44,12 @@ export const publicDirPath = (filename: string, unpacked=false): string => {
 		const mainSourceDirectory = path.dirname(fileURLToPath(modulePath));
 		return path.join(mainSourceDirectory, "..", "public", filename);
 	}
-	return unpacked ? path.join(process.resourcesPath, filename) : path.join(path.resolve(process.resourcesPath, "app.asar/dist"), filename);
+	if(unpacked) return path.join(process.resourcesPath, filename);
+
+	// Packed application: the code is inside app.asar, or in the `app`
+	// directory when the archive has been disabled at packaging time
+	const asarDirectory = path.resolve(process.resourcesPath, "app.asar/dist");
+	const plainDirectory = path.resolve(process.resourcesPath, "app/dist");
+	const distDirectory = existsSync(asarDirectory) ? asarDirectory : plainDirectory;
+	return path.join(distDirectory, filename);
 };

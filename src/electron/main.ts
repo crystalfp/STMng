@@ -24,6 +24,9 @@
  * You should have received a copy of the GNU General Public License
  * along with STMng. If not, see https://gnu.org/licenses/ .
  */
+// Must stay the first side effect: the native addon is required by the modules
+// below, and a failure there has to be reported, not shown in a dialog
+import "./EarlyGuard";
 import {app, BrowserWindow, screen as electronScreen} from "electron";
 import log from "electron-log";
 import {Command, Option} from "commander";
@@ -39,6 +42,9 @@ import {setupChannelLogFile} from "./modules/AccessLog";
 import {setupChannelSpecialSwitches} from "./modules/SpecialSwitches";
 import {setupChannelAtomData} from "./modules/AtomDataManager";
 import type {CtrlParams} from "@/types";
+// CLI (batch) mode: see src/cli/README-CLI.md
+import {addCliOptions, buildCliConfig, isCliCommand, nodeHelp, type CliConfig} from "../cli/CliOptions";
+import {prepareCliSession, runCli} from "../cli/CliMain";
 
 // > Command line parsing
 const themeOption = new Option("-t, --theme <theme>", "user interface theme");
@@ -57,7 +63,32 @@ program
     .argument("[project-file]", "project file to be loaded");
 
 if(import.meta.env.DEV) program.option("--no-sandbox", "forced during development");
+// CLI (batch) mode options
+addCliOptions(program);
 program.parse(process.argv, {from: "electron"});
+
+// CLI (batch) mode: print the node types accepted by --node_option and exit
+if(program.opts<Record<string, unknown>>().list_nodes) {
+    console.log(nodeHelp());
+    process.exit(0);
+}
+
+/**
+ * Batch mode configuration. Defined only when the command line asks for it
+ * @notExported
+ */
+let cliConfig: CliConfig | undefined;
+if(isCliCommand(program.opts<Record<string, unknown>>())) {
+    try {
+        cliConfig = buildCliConfig(program.opts<Record<string, unknown>>());
+        // The batch run must not share the Chromium cache with an open GUI
+        prepareCliSession(cliConfig.outputFile);
+    }
+    catch(error) {
+        console.error(`STMng: ${(error as Error).message}`);
+        process.exit(1);
+    }
+}
 
 /**
  * Data passed on the command line
@@ -115,8 +146,16 @@ log.eventLogger.startLogging();
 
 // Handle uncaught errors
 process.on("uncaughtException", (event): void => {
+
     log.error(`%cUnhandled exception: %c${event.message}\n`,
               "color: red", "color: unset", event.stack);
+
+    // Batch mode has no window and no error dialog: report and leave with an
+    // exit code, so a script can see the failure
+    if(cliConfig) {
+        process.stderr.write(`STMng: ${event.message}\n`);
+        app.exit(1);
+    }
 });
 
 process.on("unhandledRejection", (event: PromiseRejectionEvent): void => {
@@ -165,6 +204,12 @@ if(options.extra) {
 // > Start application
 app.whenReady().then(() => {
 
+    // CLI (batch) mode: no user interface, render and exit
+    if(cliConfig) {
+        runCli(cliConfig);
+        return;
+    }
+
     // Create an initial window that fills the screen's available work area.
     const {width, height} = electronScreen.getPrimaryDisplay().workAreaSize;
 
@@ -196,6 +241,9 @@ app.whenReady().then(() => {
 
 // > Close application
 app.on("window-all-closed", () => {
+    // CLI (batch) mode: if the window disappears before the image is
+    // written, the run failed
+    if(cliConfig) process.exitCode = 1;
     if(process.platform !== "darwin") app.quit();
 });
 

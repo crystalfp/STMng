@@ -422,7 +422,8 @@ class ProjectManager {
 		if(!fstat?.isFile() || fstat.size === 0) {
 			sendAlertToClient(`Project file "${filename}" does not exist or is empty. Loading default project`);
 
-			removeProjectPath();
+			// Do not forget the saved project: a wrong command line argument
+			// should not reset the user workflow to the default project
 			filename = ProjectManager.getDefaultProject();
 			sendProjectPath();
 			loadedDefaultProject = true;
@@ -443,7 +444,10 @@ class ProjectManager {
 			// Send the needed parts of the project to the client
 			this.sendProject();
 
-			setProjectPath(filename);
+			// The default project must not replace the project the user
+			// opened last: a wrong command line argument would silently
+			// reset the session to the default project at the next start
+			if(!loadedDefaultProject) setProjectPath(filename);
 			sendProjectPath(filename);
 		}
 		else {
