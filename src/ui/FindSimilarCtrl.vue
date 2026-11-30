@@ -55,6 +55,7 @@ const spaceGroup = ref("");
 const showDetails = ref(false);
 const formula = ref("");
 const showParameters = ref(false);
+const busy = ref(false);
 
 /** The result selector is in the dead-time period */
 let waiting = false;
@@ -152,6 +153,7 @@ const showDetailsChanged = (show: boolean | null): void => {
 /** Pass state changes to the main process for saving in the project file */
 const stopWatcher = watch(state, (after) => {
 
+    if(after.enabled) busy.value = true;
     sendToNode(id, "state", toRaw(after));
 });
 
@@ -180,6 +182,8 @@ receiveFromNode(id, "results", (params) => {
             color: colors[i]
         };
     }
+
+    busy.value = false;
 });
 
 /**
@@ -230,6 +234,7 @@ const selectResult = (fileId: number): void => {
   <node-alert node="matchers" />
 
   <v-label class="separator-title">Similar structures</v-label>
+  <v-label v-if="busy"class="bigger-result">Working&hellip;</v-label>
   <v-container v-if="state.enabled && results.length > 0" class="mb-4 pa-0 pr-2">
       <v-container v-for="entry of results" :key="entry.idx" v-ripple
                   class="mb-3 py-1 pl-2 mr-n1 border-thin rounded-lg cursor-pointer"

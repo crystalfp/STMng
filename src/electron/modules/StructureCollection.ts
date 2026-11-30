@@ -35,6 +35,8 @@ import type {Atom, Structure} from "@/types";
 interface CollectionsCommon {
 	/** Entry identifier: is the index in the entries list */
 	id: number;
+	/** Position in the .idx file */
+	position: number;
 	/** User facing structure title */
 	title: string;
 	/** Start byte of the structure in the db */
@@ -243,6 +245,7 @@ class StructureCollection {
 	private readonly cfpFilename: string;
 	private cfp: Float64Array | undefined;
 	private readonly mapCfp = new Map<number, number[]>();
+	private readonly mapPosition = new Map<number, number>();
 
 	/**
 	 * Initialize the interface to the structure collection
@@ -290,6 +293,7 @@ class StructureCollection {
 
 		const collator = new Intl.Collator();
 		this.entries = db.index
+							.map((e, idx) => {e.position = idx; return e;})
 							.toSorted((a, b) => collator.compare(a.title, b.title))
 							.map((e, idx) => {e.id = idx; return e;});
 
@@ -310,6 +314,12 @@ class StructureCollection {
 				const nb = this.entries![b].title;
 				return nb.startsWith("Aflow") ? -1 : 0;
 			});
+		}
+
+		// Map position to entry (for the pymatgen matcher)
+		for(let i=0; i < this.countEntries; ++i) {
+			const {position} = this.entries[i];
+			this.mapPosition.set(position, i);
 		}
 
 		// Cache the fingerprint file
@@ -502,12 +512,24 @@ class StructureCollection {
 	/**
 	 * Get structure metadata
 	 *
-	 * @param idx - Index of the structure to return
+	 * @param idx - Index of the structure metadata to return
 	 * @returns Metadata of the selected structure or undefined if not found
 	 */
 	getMetadata(idx: number): CollectionsEntry | undefined {
 
 		return idx < 0 || idx >= this.countEntries ? undefined : this.entries![idx];
+	}
+
+	/**
+	 * Get structure metadata at given position in .idx file
+	 *
+	 * @param position - Position of the structure metadata to return
+	 * @returns Metadata of the selected structure or undefined if not found
+	 */
+	getMetadataAtPosition(position: number): CollectionsEntry | undefined {
+
+		const idx = this.mapPosition.get(position);
+		return idx === undefined ? undefined : this.entries![idx];
 	}
 
 	/**
@@ -636,3 +658,12 @@ export const getStructure = (idx: number): CollectionsStructure | undefined =>
  */
 export const getMetadata = (idx: number): CollectionsEntry | undefined =>
 				StructureCollection.getInstance().getMetadata(idx);
+
+/**
+ * Get structure metadata at given position in .idx file
+ *
+ * @param position - Position of the structure metadata to return
+ * @returns Metadata of the selected structure or undefined if not found
+ */
+export const getMetadataAtPosition = (idx: number): CollectionsEntry | undefined =>
+				StructureCollection.getInstance().getMetadataAtPosition(idx);

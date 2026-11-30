@@ -142,9 +142,11 @@ const selectResult = (fileId: number): void => {
                   class="mb-3 mr-2 py-1 pl-2 border-thin rounded-lg cursor-pointer"
                   @click="selectResult(entry.id)">
       <v-label class="result-label pb-1 bigger-result cursor-pointer" v-html="entry.title"/><br>
-      <v-label class="bigger-result cursor-pointer mr-1">distance:</v-label>
-      <v-label class="bigger-result cursor-pointer" :style="{color: entry.color!}">
-          {{ entry.distance!.toFixed(4) }}</v-label>
+      <v-container v-show="entry.distance >= 0" class="pa-0">
+        <v-label class="bigger-result cursor-pointer mr-1">distance:</v-label>
+        <v-label class="bigger-result cursor-pointer" :style="{color: entry.color!}">
+            {{ entry.distance!.toFixed(4) }}</v-label>
+      </v-container>
     </v-container>
   </v-container>
   <v-container class="ff">
@@ -152,7 +154,7 @@ const selectResult = (fileId: number): void => {
       <span class="text-title-medium no-select mr-2">Structure:</span>
       <span class="text-title-medium result-label" v-html="formula" />
       <span class="text-title-medium no-select mr-2 ml-4">Symmetry:</span>
-      <span class="text-title-medium result-label">{{ spaceGroup || 'No symmetry' }}</span>
+      <span class="text-title-medium result-label">{{ spaceGroup || 'x, y, z' }}</span>
     </div>
     <v-btn v-focus @click="closeWindow(windowPath)">Close</v-btn>
   </v-container>
@@ -161,7 +163,6 @@ const selectResult = (fileId: number): void => {
 </template>
 
 <style scoped>
-
 :deep(sub) {
   position: relative;
   bottom: -0.2rem;
@@ -177,11 +178,17 @@ const selectResult = (fileId: number): void => {
   height: 100vh;
 }
 
-.aa {grid-area: aa;}
+.aa {
+  grid-area: aa;
+}
 
-.bb {grid-area: bb;}
+.bb {
+  grid-area: bb;
+}
 
-.cc {grid-area: cc;}
+.cc {
+  grid-area: cc;
+}
 
 .dd {
   grid-area: dd;
