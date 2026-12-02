@@ -76,3 +76,72 @@ export interface SNL {
 	/** Atom positions */
 	sites: Site[];
 }
+
+
+/**
+ * Prototype tags
+ */
+export interface PrototypeTags {
+	/** Pearson symbol */
+	pearson: string;
+	/** AFLOW identifier (UID) */
+	aflow: string;
+	/** A detailed crystal structure classification by analogy to another known structure */
+	strukturbericht: string;
+	/** Prototype mineral/component name */
+	mineral: string;
+}
+
+/** AFLOW prepared prototypes list entry */
+export interface PrototypeEntry {
+	/** The prototype structure */
+	structure: {
+		/** Not used */
+		"@module": string;
+		/** Not used */
+		"@class": string;
+		/** Charge */
+		charge: number;
+		/** Structure lattice */
+		lattice: Lattice;
+		/** Not used, always an empty object */
+		properties: unknown;
+		/** Atoms positions */
+		sites: Site[];
+	};
+	/** The corresponding tags */
+	tags: PrototypeTags;
+}
+
+
+/**
+ * Correction to the Prototype library
+ * @notExported
+ */
+export interface AdjunctMap {
+	/** Correction to the mineral field */
+	m?: string;
+	/** Correction to the strukturbericht field */
+	s?: string;
+	/** Correction to the pearson field */
+	p?: string;
+}
+
+/**
+ * Entries inside the Pymatgen prototypes library file
+ * @notExported
+ */
+export interface LibraryEntry {
+	/** Prototype structure */
+	snl: SNL;
+	/** Corresponding tags */
+	tags: PrototypeTags;
+}
+
+/** One found prototype */
+export interface Prototype {
+	/** Index of the position in the list of prototypes */
+	idx: number;
+	/** Prototype tags */
+	tags: PrototypeTags;
+}

@@ -34,6 +34,7 @@ import {fingerprintingOganovValle} from "../fingerprint/OganovValleFingerprint";
 import type {Structure, ChannelDefinition, CtrlParams, Atom, Crystal,
 			 PrototypeAtomsData, FingerprintingParameters} from "@/types";
 import {PymatgenMatcher} from "../match/PymatgenMatcher";
+import {PymatgenMatcherClassic} from "../match/PymatgenMatcherClassic";
 import {structureToSNL} from "../match/ConvertStructure";
 
 export class FindSimilar extends NodeCore {
@@ -47,6 +48,8 @@ export class FindSimilar extends NodeCore {
 	private readonly colors: string[] = [];
 	private readonly isPrototype: number[] = [];
 	private readonly aflow: string[] = [];
+
+	private readonly usePymatgenClassic = true;
 
 	// Mirror of the UI reactive state
 	private readonly state = {
@@ -255,6 +258,42 @@ export class FindSimilar extends NodeCore {
 
 				this.aflow.push(entry.proto ? entry.aflow ?? "" : "");
 				this.isPrototype.push(entry.proto ? 1 : 0);
+			}
+		}
+		else if(this.usePymatgenClassic) {
+
+			// Use the original pymatgen method
+			const matcher = new PymatgenMatcherClassic(this.state.lengthTolerance,
+													   this.state.siteTolerance,
+													   this.state.angleTolerance);
+
+			// Convert STMng Structure to Pymatgen SNL
+			const snl = structureToSNL(this.structure, duplicates);
+			if(!snl) {
+				sendToClient(this.id, "results", emptyResult);
+				return;
+			}
+			const prototypes = matcher.getPrototypes(snl);
+			if(prototypes.length === 0) {
+				sendToClient(this.id, "results", emptyResult);
+				return;
+			}
+
+			const len = Math.min(prototypes.length, this.state.numberMatches);
+			for(let i=0; i < len; ++i) {
+
+				const proto = prototypes[i];
+				const tags = PymatgenMatcherClassic.getPrototypeTags(proto.idx);
+				if(!tags) continue;
+
+				this.titleCollections.push(tags ? tags.mineral : "—");
+				this.idCollections.push(proto.idx);
+				this.distances.push(-1);
+				this.colors.push("#00FF00");
+
+				this.aflow.push(tags.aflow ? tags.aflow ?? "" : "");
+				this.isPrototype.push(1);
+
 			}
 		}
 		else {

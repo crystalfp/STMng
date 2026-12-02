@@ -33,12 +33,33 @@ import type {SNL} from "./types";
 let cachedIndex: [structureIdx: number, offset: number][] = [];
 const cachedData: SNL[] = [];
 
+const cacheReducedCollection = (): void => {
+
+	// The reduced structure files have been already loaded
+	if(cachedIndex.length > 0) return;
+
+	// Filename without extension for the files composing the reduced
+	// structure needed by the pymatgen matcher (two files: .idx, .dat)
+	const dbPrefix = publicDirPath("reduced-collection").replaceAll("\\", "/");
+
+	const indexRaw = readFileSync(`${dbPrefix}.idx`, "utf8");
+	cachedIndex = JSON.parse(indexRaw) as [structureIdx: number, offset: number][];
+
+	const fd = openSync(`${dbPrefix}.dat`, "r");
+
+	cachedData.length = 0;
+	for(const entry of cachedIndex) {
+		const snl = dataToSNL(fd, entry[1]);
+		cachedData.push(snl);
+	}
+	closeSync(fd);
+};
+
 export class PymatgenMatcher {
 
 	private readonly initialLtol: number;
 	private readonly initialStol: number;
 	private readonly initialAngleTol: number;
-	private readonly dbPrefix: string = "";
 
 	/**
 	 * Initialize the prototype matcher.
@@ -46,7 +67,6 @@ export class PymatgenMatcher {
 	 * Tolerances as defined in StructureMatcher. Tolerances will be
      * gradually decreased until only a single match is found (if possible).
 	 *
-	 * @param preprocessedPrototypes - The list of prototypes preprocessed from the Aflow list
 	 * @param initialLtol - Fractional length tolerance
 	 * @param initialStol - Site tolerance
 	 * @param initialAngleTol - Angle tolerance
@@ -59,24 +79,7 @@ export class PymatgenMatcher {
 		this.initialStol = initialStol;
 		this.initialAngleTol = initialAngleTol;
 
-		// The reduced structure files have been already loaded
-		if(cachedIndex.length > 0) return;
-
-		// Filename without extension for the files composing the reduced
-		// structure needed by the pymatgen matcher (two files: .idx, .dat)
-		this.dbPrefix = publicDirPath("reduced-collection").replaceAll("\\", "/");
-
-		const indexRaw = readFileSync(`${this.dbPrefix}.idx`, "utf8");
-		cachedIndex = JSON.parse(indexRaw) as [structureIdx: number, offset: number][];
-
-		const fd = openSync(`${this.dbPrefix}.dat`, "r");
-
-		cachedData.length = 0;
-		for(const entry of cachedIndex) {
-			const snl = dataToSNL(fd, entry[1]);
-			cachedData.push(snl);
-		}
-		closeSync(fd);
+		cacheReducedCollection();
 	}
 
 	/**
