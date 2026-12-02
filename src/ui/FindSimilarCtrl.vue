@@ -135,7 +135,8 @@ receiveFromNode(id, "load-info", (params) => {
     }
 
     formula.value = params.formula as string ?? "";
-    spaceGroup.value = params.spaceGroup as string ?? "";
+    const sg = params.spaceGroup as string;
+    spaceGroup.value = sg || "P1";
 });
 
 /**
