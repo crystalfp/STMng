@@ -63,13 +63,10 @@ export class SceneManager {
 	createScene(): Scene {
 
 		const configStore = useConfigStore();
-
-		SceneManager.scene.background = new Color(configStore.scene.background);
 		watchEffect(() => {
 			SceneManager.scene.background = new Color(configStore.scene.background);
 			this.sceneModified = true;
 		});
-		this.sceneModified = true;
 
 		return SceneManager.scene;
 	}
