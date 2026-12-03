@@ -105,6 +105,11 @@ export const router = createRouter({
             component: (): Component => import("@/components/ShowCrystalShape.vue")
         },
         {
+            // Batch (command line) mode: see src/cli/README-CLI.md
+            path: "/cli",
+            component: (): Component => import("@/cli/CliClient.vue")
+        },
+        {
             // Catch errors in paths
             path: "/:catchAll(.*)*",
             name: "NotFound",

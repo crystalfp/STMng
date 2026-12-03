@@ -41,6 +41,13 @@ const formatsThatNeedsAtomTypes = new Set(["POSCAR", "CHGCAR", "LAMMPS",
 										   "LAMMPStrj", "POSCAR + XDATCAR", "XDATCAR5",
 										   "POSCAR + ENERGY"]);
 
+/**
+ * Format selected when the project does not specify one.
+ * @remarks Without a valid format a read is refused with "Format not
+ * implemented", leaving the viewer empty.
+ */
+const DEFAULT_FORMAT = "POSCAR";
+
 export class StructureReader extends NodeCore {
 
 	private loopSteps = false;
@@ -50,7 +57,13 @@ export class StructureReader extends NodeCore {
 
 	/** Total number of steps in the structure loaded */
 	private countSteps = 1;
-	private format = "";
+	/**
+	 * Format of the file to be read.
+	 * The default is the format used by most of the STMng workflows, so a
+	 * fresh session (or the default project) can read a file without first
+	 * selecting the format in the list.
+	 */
+	private format = DEFAULT_FORMAT;
     private atomsTypes = "";
 	private useBohr = true;
 	private readHydrogen = false;
@@ -121,7 +134,7 @@ export class StructureReader extends NodeCore {
 	loadStatus(params: CtrlParams): void {
 		this.loopSteps     = params.loopSteps as boolean ?? false;
 		this.stepBackward  = params.stepBackward as boolean ?? false;
-		this.format        = params.format as string ?? "";
+		this.format        = (params.format as string) || DEFAULT_FORMAT;
     	this.atomsTypes    = params.atomsTypes as string ?? "";
     	this.useBohr       = params.useBohr as boolean ?? true;
         this.readHydrogen  = params.readHydrogen as boolean ?? false;
@@ -161,8 +174,9 @@ export class StructureReader extends NodeCore {
 	 */
 	private async channelRead(params: CtrlParams): Promise<CtrlParams> {
 
-		const requestedFormat = params.format as string;
+		const requestedFormat = (params.format as string) || this.format || DEFAULT_FORMAT;
 		const filename = params.fileToRead as string;
+		this.format = requestedFormat;
 		this.fileToRead = filename;
 		let message = "";
 		try {

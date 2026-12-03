@@ -4,6 +4,17 @@ appId: com.electron.{productName}
 productName: STMng
 copyright: Copyright © 2026 ${author}
 asar: true
+# The native addon (spglib/sginfo) must be a real file on disk, together with
+# the library it links against: a .node packed inside app.asar is copied to
+# %TEMP% at start and dlopen'ed from there, which fails on machines where the
+# temporary folder is redirected or cleaned ("The network path was not found",
+# ERROR_BAD_NETPATH). And when the addon is unpacked but its dependency stays
+# elsewhere, loading fails with "The specified module could not be found"
+# (ERROR_MOD_NOT_FOUND) unless the current directory happens to be the
+# application one — so both files live in app.asar.unpacked/build/Release.
+asarUnpack:
+  - "**/build/Release/*.node"
+  - "**/build/Release/*.dll"
 directories:
   output: release/${version}
   buildResources: resources
@@ -11,6 +22,7 @@ files:
   - dist-electron
   - dist
   - build/Release/native.node
+  - build/Release/symspg.dll
   - "!**/node_modules/**/*.d.ts.map"
   - "!**/node_modules/**/*.flow"
   - "!**/node_modules/**/tsconfig.tsbuildinfo"

@@ -115,6 +115,28 @@ const label1 = ref("");
 const label2 = ref("");
 
 const controlStore = useControlStore();
+
+/**
+ * Block rendering only while a trajectory is played at the highest speed.
+ * @remarks The viewer renders an empty scene while this flag is set, so it
+ * must never be set outside a running playback: a project saved with
+ * speed 0 used to leave the viewer blank after every start.
+ *
+ * @param blocked - True to suspend the viewer rendering
+ */
+const setRenderingBlocked = (blocked: boolean): void => {
+    controlStore.blockRendering = blocked;
+};
+
+/**
+ * Keep the rendering flag in sync with the playback speed chosen by the user.
+ * @remarks Rendering is suspended only while a playback runs at the fastest
+ * speed. Outside a playback the scene must always be drawn, otherwise the
+ * viewer stays empty (a project saved with speed 0 used to do exactly that).
+ */
+const checkRenderingSpeed = (): void => {
+    setRenderingBlocked(running.value && speed.value === 0);
+};
 const configStore  = useConfigStore();
 
 /**
@@ -232,6 +254,9 @@ const stopWatcher3 = watch(running, async () => {
 
     let isRunning = running.value;
 
+    // Skip the drawing of the intermediate frames only while playing fast
+    setRenderingBlocked(isRunning && speed.value === 0);
+
     while(isRunning) {
 
         let nextStep = step.value;
@@ -291,6 +316,7 @@ const stopWatcher3 = watch(running, async () => {
     }
 
     running.value = false;
+    setRenderingBlocked(false);
 });
 
 const stopWatcher4 = watch([loopSteps, stepIncrement, stepBackward, speed], () => {
@@ -735,16 +761,6 @@ const clearErrors = (): void => {
     resetNodeAlert();
     prototypeQuery.value = undefined;
 };
-
-/**
- * Block rendering when speed === "fast"
- * (Set the initial value from the non default project)
- */
-const checkRenderingSpeed = (): void => {
-
-    controlStore.blockRendering = speed.value === 0;
-};
-setTimeout(checkRenderingSpeed, 100);
 
 const styleVisibility = computed<Record<string, string>>(() => ({visibility: speed.value===0? "hidden" : "visible"}));
 
