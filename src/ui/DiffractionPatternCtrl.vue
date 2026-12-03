@@ -22,7 +22,7 @@
  * You should have received a copy of the GNU General Public License
  * along with STMng. If not, see https://gnu.org/licenses/ .
  */
-import {ref, reactive, watchEffect, onUnmounted} from "vue";
+import {ref, reactive, watchEffect} from "vue";
 import {showSystemAlert} from "@/services/AlertMessage";
 import {askNode, receiveFromNode, sendToNode} from "@/services/RoutesClient";
 import type {CtrlParams} from "@/types";
@@ -83,8 +83,8 @@ askNode(id, "init")
         showSystemAlert(`Error from UI init for ${label}: ${error.message}`);
     });
 
-/** Changing computation parameters */
-const stopWatcher = watchEffect(() => {
+/** Changing computation parameters (automatically cleaned on unmount) */
+watchEffect(() => {
 
     sendToNode(id, "compute", {
         wavelengthCode: state.wavelengthCode,
@@ -94,11 +94,6 @@ const stopWatcher = watchEffect(() => {
         width: state.width,
         threshold: state.threshold
     });
-});
-
-// Cleanup
-onUnmounted(() => {
-    stopWatcher();
 });
 
 /** Receive if a structure has been loaded */

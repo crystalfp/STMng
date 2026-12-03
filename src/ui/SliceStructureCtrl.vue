@@ -22,7 +22,7 @@
  * You should have received a copy of the GNU General Public License
  * along with STMng. If not, see https://gnu.org/licenses/ .
  */
-import {ref, reactive, watch, watchEffect, onUnmounted} from "vue";
+import {ref, reactive, watch, watchEffect} from "vue";
 import {askNode, sendToNode} from "@/services/RoutesClient";
 import {showNodeAlert, resetNodeAlert} from "@/services/AlertMessage";
 import AtomsChooser from "@/widgets/AtomsChooser.vue";
@@ -136,7 +136,7 @@ askNode(id, "init")
 const renderer = new SliceStructureRenderer(id);
 
 /** Change parameters for sphere slice */
-const stopWatcher1 = watch([enableSlicer, mode, selectorKind, atomsSelector,
+watch([enableSlicer, mode, selectorKind, atomsSelector,
        sphereRadius, sliceInside, showSlicer], () => {
 
     if((!enableSlicer.value && !showSlicer.value) || mode.value !== "sphere") return;
@@ -160,7 +160,7 @@ const stopWatcher1 = watch([enableSlicer, mode, selectorKind, atomsSelector,
 });
 
 /** Selected plane slice */
-const stopWatcher2 = watch([enableSlicer, mode, parallelA, percentA, parallelB, percentB,
+watch([enableSlicer, mode, parallelA, percentA, parallelB, percentB,
        parallelC, percentC, sliceInside, showSlicer], () => {
 
     if((!enableSlicer.value && !showSlicer.value) || mode.value !== "plane") return;
@@ -185,7 +185,7 @@ const stopWatcher2 = watch([enableSlicer, mode, parallelA, percentA, parallelB, 
 });
 
 /** Slice along a slab */
-const stopWatcher3 = watch([enableSlicer, mode, parallelA, percentA, parallelB, percentB,
+watch([enableSlicer, mode, parallelA, percentA, parallelB, percentB,
        parallelC, percentC, thickness, sliceInside, showSlicer], () => {
 
     if((!enableSlicer.value && !showSlicer.value) || mode.value !== "slab") return;
@@ -212,7 +212,7 @@ const stopWatcher3 = watch([enableSlicer, mode, parallelA, percentA, parallelB, 
 });
 
 /** Slice along a Miller plane */
-const stopWatcher4 = watch([enableSlicer, mode, millerH, millerK, millerL,
+watch([enableSlicer, mode, millerH, millerK, millerL,
        millerPlaneOffset, sliceInside, showSlicer], () => {
 
     if((!enableSlicer.value && !showSlicer.value) || mode.value !== "miller") return;
@@ -236,7 +236,7 @@ const stopWatcher4 = watch([enableSlicer, mode, millerH, millerK, millerL,
 });
 
 /** Change parameters for direct atoms slicer */
-const stopWatcher5 = watch([enableSlicer, mode, selectorKind,
+watch([enableSlicer, mode, selectorKind,
        atomsSelector, sliceInside], () => {
 
     if(!enableSlicer.value) return;
@@ -262,7 +262,7 @@ const stopWatcher5 = watch([enableSlicer, mode, selectorKind,
 });
 
 /** Set the other parameters */
-const stopWatcher6 = watch([enableSlicer, showSlicer, mode, geometryColor], () => {
+watch([enableSlicer, showSlicer, mode, geometryColor], () => {
 
     sendToNode(id, "set", {
         enableSlicer: enableSlicer.value,
@@ -311,7 +311,7 @@ const resetParameters = (): void => {
 };
 
 /** Check parameters validity */
-const stopWatcher7 = watchEffect(() => {
+watchEffect(() => {
 
     if(parallelA.value && parallelB.value && parallelC.value) {
         showNodeAlert("Only one or two parallel directions can be selected", "slicer");
@@ -328,17 +328,6 @@ const stopWatcher7 = watchEffect(() => {
     else if(thickness.value <= 0) {
         showNodeAlert("Slab thickness must be greater than zero", "slicer");
     }
-});
-
-// Cleanup
-onUnmounted(() => {
-    stopWatcher1();
-    stopWatcher2();
-    stopWatcher3();
-    stopWatcher4();
-    stopWatcher5();
-    stopWatcher6();
-    stopWatcher7();
 });
 
 </script>
