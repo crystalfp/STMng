@@ -52,6 +52,7 @@ const prototypes = reactive<PrototypesMatch[]>([]);
 const collection = reactive<CollectionMatch[]>([]);
 const spaceGroup = ref("");
 const formula    = ref("");
+let classic = false;
 
 /** Request the initial data and handle subsequent updates */
 requestData(windowPath, (params: CtrlParams) => {
@@ -69,6 +70,7 @@ requestData(windowPath, (params: CtrlParams) => {
     const titles = params.titleCollections as string[] ?? [];
     const distances = params.distances as number[] ?? [];
     const idCollections = params.idCollections as number[] ?? [];
+    classic = params.classic as boolean ?? false;
 
     const len = isPrototype.length;
     prototypes.length = 0;
@@ -110,7 +112,7 @@ const selectResult = (fileId: number): void => {
     if(fileId === undefined) return;
 
     // Retrieve prototype
-    askNode(id, "show", {id: fileId})
+    askNode(id, "show", {id: fileId, classic})
         .then((result) => {
             if(result.error) throw Error(result.error as string);
         })

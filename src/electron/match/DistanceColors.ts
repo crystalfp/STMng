@@ -28,7 +28,7 @@
 export const colorLegend = [
     {color: "#FF1700", range: "over 0.15",   label: "questionable relatives"},
     {color: "#FFC200", range: "0.12 – 0.15", label: "distant relatives"},
-    {color: "#D5FF00", range: "0.04 – 0.12", label: "related structures"},
+    {color: "#BCDF09", range: "0.04 – 0.12", label: "related structures"},
     {color: "#00FF00", range: "up to 0.04",  label: "identical structures"},
 ];
 
@@ -47,6 +47,6 @@ export const getBand = (distance: number): string => {
 
 	if(distance < 0) return "#000000";
 	if(distance <= 0.04) return "#00FF00";
-    if(distance <= 0.12) return "#D5FF00";
+    if(distance <= 0.12) return "#BCDF09";
 	return distance <= 0.15 ? "#FFC200" : "#FF0000";
 };

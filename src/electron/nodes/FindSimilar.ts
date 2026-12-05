@@ -516,7 +516,8 @@ export class FindSimilar extends NodeCore {
 			aflow: this.aflow,
 			isPrototype: this.isPrototype,
 			spaceGroup: this.structure!.crystal.spaceGroup,
-			formula: this.formula
+			formula: this.formula,
+			classic: this.state.method === "classic"
 		};
 
 		createOrUpdateSecondaryWindow({

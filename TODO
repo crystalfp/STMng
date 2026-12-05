@@ -19,12 +19,12 @@ To do:
   ☐ Don't use flags as function parameters
   ☐ Add synchronization between documentation and site
   ☐ Check user interface against <https://interfaces.dev/cheat-sheet>
-  ☐ Find font with better subscripts
+  ✔ Find font with better subscripts @done(2026-12-05 10:44)
   ☐ Add color legend to orthoslice and isosurfaces
   ☐ Remove `querySelector` (use ref)
   ✔ Add color legend for the number of bonds (Bonds) @done(2026-12-03 15:09)
   ☐ From aflow UID to the encyclopedia page (search does not work on the page)
-  ☐ Find similar: color for related is not readable for light theme
+  ✔ Find similar: color for related is not readable for light theme @done(2026-12-05 10:44)
   ☐ In read special collections display synonyms
   ✔ Add distance to aflow find similar @done(2026-12-05 08:42)
 
