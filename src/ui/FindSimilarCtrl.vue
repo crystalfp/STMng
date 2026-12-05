@@ -243,23 +243,24 @@ const selectResult = (fileId: number, classic=false): void => {
 
   <v-label class="separator-title">Similar structures</v-label>
   <v-label v-if="busy"class="bigger-result mb-4">Working&hellip;</v-label>
-  <v-container v-if="state.enabled && results.length > 0" class="mb-4 pa-0 pr-2">
-      <v-container v-for="entry of results" :key="entry.idx" v-ripple
-                  class="mb-3 py-1 pl-2 mr-n1 border-thin rounded-lg cursor-pointer"
-                  @click="selectResult(entry.idx, state.method==='classic')">
-        <v-label class="result-label pb-2 bigger-result cursor-pointer" v-html="entry.title" />
-        <v-container v-if="entry.isPrototype" class="pa-0">
-          <v-label class="bigger-result cursor-pointer">
-                   {{ `aflow: ${entry.aflow}` }}</v-label><br>
-        </v-container>
-        <v-container v-show="entry.distance >= 0" class="pa-0">
-          <v-label class="bigger-result cursor-pointer mr-1">distance:</v-label>
-          <v-label class="bigger-result cursor-pointer"
-                  :style="{color: entry.color}">
-              {{ entry.distance.toFixed(4) }}
-          </v-label>
-        </v-container>
+  <v-label v-else-if="state.enabled && results.length === 0"
+           class="bigger-result mb-4">No match found</v-label>
+  <v-container v-else-if="state.enabled && results.length > 0" class="mb-4 pa-0 pr-2">
+    <v-container v-for="entry of results" :key="entry.idx" v-ripple
+                class="mb-3 py-1 pl-2 mr-n1 border-thin rounded-lg cursor-pointer"
+                @click="selectResult(entry.idx, state.method==='classic')">
+      <v-label class="result-label pb-2 bigger-result cursor-pointer" v-html="entry.title" />
+      <v-container v-if="entry.isPrototype" class="pa-0">
+        <v-label class="bigger-result cursor-pointer">
+                  {{ `aflow: ${entry.aflow}` }}</v-label><br>
       </v-container>
+      <v-container v-show="entry.distance >= 0" class="pa-0">
+        <v-label class="bigger-result cursor-pointer mr-1">distance:</v-label>
+        <v-label class="bigger-result cursor-pointer" :style="{color: entry.color}">
+            {{ entry.distance.toFixed(4) }}
+        </v-label>
+      </v-container>
+    </v-container>
   </v-container>
 
   <v-switch v-if="state.method !== 'classic'" v-model="showLegend"

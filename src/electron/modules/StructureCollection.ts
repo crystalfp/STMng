@@ -450,7 +450,7 @@ class StructureCollection {
 	/**
 	 * Get prototype at a given index formatted for reader
 	 *
-	 * @param idx - prototype index
+	 * @param idx - Prototype index
 	 * @returns Prototype data as ordinary structure (undefined if not found)
 	 */
 	prototypeGetStructure(idx: number): PrototypeStructure | undefined {
@@ -465,6 +465,27 @@ class StructureCollection {
 			name: entry.title,
 			structure: this.data2structure(entry.start)
 		};
+	}
+
+	/**
+	 * Get structure name and synonyms
+	 *
+	 * @param idx - Collection index
+	 * @returns Structure name and all its synonyms
+	 */
+	getSynonyms(idx: number): string[] {
+
+		if(idx < 0 || idx >= this.countEntries) return [];
+		const {title, fpIdx} = this.entries![idx];
+
+		const out = [title];
+		const idxs = this.mapCfp.get(fpIdx)!;
+
+		for(const j of idxs) {
+			if(j === idx) continue;
+			out.push(this.entries![j].title);
+		}
+		return out;
 	}
 
 	// >> Collection
@@ -706,3 +727,12 @@ export const getMetadata = (idx: number): CollectionsEntry | undefined =>
  */
 export const getMetadataAtPosition = (idx: number): CollectionsEntry | undefined =>
 				StructureCollection.getInstance().getMetadataAtPosition(idx);
+
+/**
+ * Get structure name and synonyms
+ *
+ * @param idx - Collection index
+ * @returns Structure name and all its synonyms
+ */
+export const getSynonyms = (idx: number): string[] =>
+				StructureCollection.getInstance().getSynonyms(idx);

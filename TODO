@@ -19,14 +19,9 @@ To do:
   ☐ Don't use flags as function parameters
   ☐ Add synchronization between documentation and site
   ☐ Check user interface against <https://interfaces.dev/cheat-sheet>
-  ✔ Find font with better subscripts @done(2026-12-05 10:44)
   ☐ Add color legend to orthoslice and isosurfaces
   ☐ Remove `querySelector` (use ref)
-  ✔ Add color legend for the number of bonds (Bonds) @done(2026-12-03 15:09)
   ☐ From aflow UID to the encyclopedia page (search does not work on the page)
-  ✔ Find similar: color for related is not readable for light theme @done(2026-12-05 10:44)
-  ☐ In read special collections display synonyms
-  ✔ Add distance to aflow find similar @done(2026-12-05 08:42)
 
 Performance:
   ☐ Use web worker for heavy rendering <https://vueuse.org/core/useWebWorkerFn/> to unblock UI
@@ -79,6 +74,11 @@ Reference:
   ☐ Use a composable instead of Pinia for messages <https://dev.to/jacobandrewsky/sharing-composable-state-in-vue-apps-41l1>
 
 Archive:
+  ✔ Find font with better subscripts @done(2026-12-05 10:44) @project(To do)
+  ✔ Add color legend for the number of bonds (Bonds) @done(2026-12-03 15:09) @project(To do)
+  ✔ Find similar: color for related is not readable for light theme @done(2026-12-05 10:44) @project(To do)
+  ✔ In read special collections display synonyms @done(2026-12-05 16:06) @project(To do)
+  ✔ Add distance to aflow find similar @done(2026-12-05 08:42) @project(To do)
   ✔ Strange labels after cell standardization @done(2026-11-20 10:35) @project(Bugs)
   ✔ licorice → CPK, Hide labels, show labels (labels remain at the licorice distance) @done(2026-11-18 17:53) @project(Bugs)
   ✔ Convex hull 3D: Reduce range of scale (0.5), larger label (3 decimals) for scale @done(2026-11-18 15:53) @project(Bugs)

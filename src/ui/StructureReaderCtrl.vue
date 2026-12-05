@@ -22,7 +22,7 @@
  * You should have received a copy of the GNU General Public License
  * along with STMng. If not, see https://gnu.org/licenses/ .
  */
-import {ref, reactive, watch, computed, onUnmounted} from "vue";
+import {ref, reactive, watch, computed} from "vue";
 import {askNode, sendToNode, setFileInTitle} from "@/services/RoutesClient";
 import {showNodeAlert, resetNodeAlert} from "@/services/AlertMessage";
 import {useControlStore} from "@/stores/controlStore";
@@ -103,7 +103,7 @@ const showPrototypes  = ref(false);  // If the read comes from the prototypes da
 const showCollection  = ref(false);  // If the read comes from the structure collection
 const prototypesList  = reactive<CollectionsEntryType[]>([]); // The prototypes db content
 const prototypeQuery  = ref();       // The selected prototype index
-const mineral         = ref("");     // The selected prototype mineral tag
+const mineral         = ref<string[]>([]);     // The selected prototype mineral tag and synonyms
 const pearson         = ref("");     // The selected prototype pearson tag
 const strukturbericht = ref("");     // The selected prototype strukturbericht tag
 const aflowTag        = ref("");     // The selected prototype aflow tag
@@ -203,13 +203,13 @@ askNode(id, "init")
     });
 
 // Reset accumulate for fingerprint when changing to a single step structure
-const stopWatcher1 = watch(countSteps, (after: number, before: number) => {
+watch(countSteps, (after: number, before: number) => {
 
     if(after === 1 && before > 1) controlStore.fingerprintsAccumulate = false;
 });
 
 // Manage the step selection
-const stopWatcher2 = watch(step, (
+watch(step, (
        after:  number,
        before: number) => {
 
@@ -228,7 +228,7 @@ const stopWatcher2 = watch(step, (
 });
 
 // Manage the running step
-const stopWatcher3 = watch(running, async () => {
+watch(running, async () => {
 
     let isRunning = running.value;
 
@@ -293,7 +293,7 @@ const stopWatcher3 = watch(running, async () => {
     running.value = false;
 });
 
-const stopWatcher4 = watch([loopSteps, stepIncrement, stepBackward, speed], () => {
+watch([loopSteps, stepIncrement, stepBackward, speed], () => {
 
     sendToNode(id, "step-ctrl", {
         loopSteps: loopSteps.value,
@@ -608,7 +608,7 @@ const filterFromFormat = (fileFormat: string): string => {
 };
 
 // Add loaded file to the window title
-const stopWatcher5 = watch(label1, () => {setFileInTitle(label1.value);});
+watch(label1, () => {setFileInTitle(label1.value);});
 
 /** Data for formats that have an auxiliary file */
 const auxSetup = computed(() => {
@@ -655,7 +655,7 @@ const clearAtomTypes = (): void => {
 };
 
 /** Limit the step inside the step range */
-const stopWatcher6 = watch(stepRange, () => {
+watch(stepRange, () => {
 
     if(step.value < stepRange.value[0]) step.value = stepRange.value[0];
     else if(step.value > stepRange.value[1]) step.value = stepRange.value[1];
@@ -684,13 +684,16 @@ const startPrototypeQuery = (idx: number | null): void => {
         .then((result) => {
 
             if(result.error) throw Error(result.error as string);
-            mineral.value = result.mineral as string ?? "";
+            mineral.value.length = 0;
+            if(result.mineral) {
+                for(const name of result.mineral as string[]) mineral.value.push(name);
+            }
             aflowTag.value = result.aflow as string ?? "";
             strukturbericht.value = result.strukturbericht as string ?? "";
             pearson.value = result.pearson as string ?? "";
             resetCamera();
             setFileInTitle("prototype: " +
-                           mineral.value.replaceAll(/<\/?sub>/gu, ""));
+                           mineral.value[0].replaceAll(/<\/?sub>/gu, ""));
         })
         .catch((error: Error) => {
             showNodeAlert(error.message, "structureReader");
@@ -710,6 +713,10 @@ const startCollectionQuery = (idx: number | null): void => {
         .then((result) => {
 
             if(result.error) throw Error(result.error as string);
+            mineral.value.length = 0;
+            if(result.mineral) {
+                for(const name of result.mineral as string[]) mineral.value.push(name);
+            }
             setFileInTitle("collection: " +
                            (result.name as string).replaceAll(/<\/?sub>/gu, ""));
         })
@@ -718,26 +725,18 @@ const startCollectionQuery = (idx: number | null): void => {
         });
 };
 
-// Cleanup
-onUnmounted(() => {
-    stopWatcher1();
-    stopWatcher2();
-    stopWatcher3();
-    stopWatcher4();
-    stopWatcher5();
-    stopWatcher6();
-});
-
 /**
- * Clear error messages
+ * Clear error messages and queries
  */
 const clearErrors = (): void => {
+
     resetNodeAlert();
     prototypeQuery.value = undefined;
+    collectionQuery.value = undefined;
 };
 
 /**
- * Block rendering when speed === "fast"
+ * Suspend rendering when speed === "fast"
  * (Set the initial value from the non default project)
  */
 const checkRenderingSpeed = (): void => {
@@ -765,9 +764,11 @@ const styleVisibility = computed<Record<string, string>>(() => ({visibility: spe
                   :clearable="true" no-data-text="No prototype found" spellcheck="false"
                   @update:modelValue="startPrototypeQuery"
                   @click:clear="clearErrors"/>
-    <v-label v-if="prototypeQuery!==undefined"
-             class="result-label bigger-result pb-1 mt-4 ml-4 mb-1"
-             v-html="mineral" />
+    <v-container v-if="prototypeQuery!==undefined" class="pa-0 mt-4 ml-4 flex-column d-flex">
+        <v-label v-for="m of mineral" :key="m"
+                 class="result-label bigger-result pb-1 flex-fill"
+                 v-html="m" />
+    </v-container>
     <div v-if="prototypeQuery!==undefined" class="ml-4">
         <div class="mt-3 no-select">aflow:</div>
         <div class="result">{{ aflowTag }}</div>
@@ -784,6 +785,11 @@ const styleVisibility = computed<Record<string, string>>(() => ({visibility: spe
                   :clearable="true" no-data-text="No entry found" spellcheck="false"
                   @update:modelValue="startCollectionQuery"
                   @click:clear="clearErrors"/>
+    <v-container v-if="collectionQuery!==undefined" class="pa-0 mt-4 ml-4 flex-column d-flex">
+        <v-label v-for="m of mineral" :key="m"
+                 class="result-label bigger-result pb-1 flex-fill"
+                 v-html="m" />
+    </v-container>
   </v-container>
   <v-container v-else class="pa-0">
 

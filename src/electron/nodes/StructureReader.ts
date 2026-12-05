@@ -32,7 +32,8 @@ import {sendAlertToClient} from "../modules/ToClient";
 import {getAtomicNumber, getAtomicSymbol} from "../modules/AtomData";
 import {EmptyStructure} from "../modules/EmptyStructure";
 import {collectionLoadList, collectionGetStructure,
-		prototypeLoadList, prototypeGetStructure} from "../modules/StructureCollection";
+		prototypeLoadList, prototypeGetStructure,
+		getSynonyms} from "../modules/StructureCollection";
 import {BOHR_TO_ANGSTROM} from "../../services/SharedConstants";
 import type {Structure, CtrlParams, ChannelDefinition,
 			 ReaderOptions, ReaderImplementation} from "@/types";
@@ -711,11 +712,12 @@ export class StructureReader extends NodeCore {
 			// Send the updated structure down the pipeline
 			this.toNextNode(this.structures[0]);
 
+			const names = getSynonyms(idx);
 			return {
 				aflow: proto.aflow,
 				pearson: proto.pearson,
 				strukturbericht: proto.strukturbericht,
-				mineral: proto.name
+				mineral: names
 			};
 		}
 
@@ -787,7 +789,8 @@ export class StructureReader extends NodeCore {
 			const {name} = description;
 			this.toNextNode(this.structures[0]);
 			this.countSteps = 1;
-			return {name};
+			const mineral = getSynonyms(idx);
+			return {name, mineral};
 		}
 
 		// For some reason the db is corrupted
