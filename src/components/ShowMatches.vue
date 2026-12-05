@@ -28,6 +28,7 @@ import {askNode, closeWindow, requestData} from "@/services/RoutesClient";
 import {showNodeAlert} from "@/services/AlertMessage";
 import {handleSpecialKeys} from "@/services/HandleSpecialKeys";
 import {theme} from "@/services/ReceiveTheme";
+import {getBand} from "@/electron/match/DistanceColors";
 import type {CtrlParams} from "@/types";
 
 const windowPath = "/matches";
@@ -68,7 +69,6 @@ requestData(windowPath, (params: CtrlParams) => {
     const titles = params.titleCollections as string[] ?? [];
     const distances = params.distances as number[] ?? [];
     const idCollections = params.idCollections as number[] ?? [];
-    const colors = params.colors as string[] ?? [];
 
     const len = isPrototype.length;
     prototypes.length = 0;
@@ -79,7 +79,7 @@ requestData(windowPath, (params: CtrlParams) => {
                 aflow: aflow[i],
                 title: titles[i],
                 id: idCollections[i],
-                color: colors[i],
+                color: getBand(distances[i]),
                 distance: distances[i],
             });
         }
@@ -88,7 +88,7 @@ requestData(windowPath, (params: CtrlParams) => {
                 id: idCollections[i],
                 title: titles[i],
                 distance: distances[i],
-                color: colors[i]
+                color: getBand(distances[i]),
             });
         }
     }

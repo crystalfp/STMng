@@ -29,13 +29,14 @@ import {getAtomData, getAtomicSymbol} from "../modules/AtomData";
 import {markDuplicates} from "../modules/MarkDuplicates";
 import {hasNoUnitCell} from "../modules/Helpers";
 import {sendToClient} from "../modules/ToClient";
-import {getStructure, collectionsGetNearestStructures, getMetadata, getMetadataAtPosition} from "../modules/StructureCollection";
+import {getStructure, collectionsGetNearestStructures, getMetadata,
+		getMetadataAtPosition, getOneDistance} from "../modules/StructureCollection";
 import {fingerprintingOganovValle} from "../fingerprint/OganovValleFingerprint";
-import type {Structure, ChannelDefinition, CtrlParams, Atom, Crystal,
-			 PrototypeAtomsData, FingerprintingParameters} from "@/types";
 import {PymatgenMatcher} from "../match/PymatgenMatcher";
 import {PymatgenMatcherClassic} from "../match/PymatgenMatcherClassic";
 import {structureToSNL} from "../match/ConvertStructure";
+import type {Structure, ChannelDefinition, CtrlParams, Atom, Crystal,
+			 PrototypeAtomsData, FingerprintingParameters} from "@/types";
 
 export class FindSimilar extends NodeCore {
 
@@ -45,16 +46,13 @@ export class FindSimilar extends NodeCore {
 	private readonly idCollections: number[] = [];
 	private readonly titleCollections: string[] = [];
 	private readonly distances: number[] = [];
-	private readonly colors: string[] = [];
 	private readonly isPrototype: number[] = [];
 	private readonly aflow: string[] = [];
-
-	private readonly usePymatgenClassic = true;
 
 	// Mirror of the UI reactive state
 	private readonly state = {
 		enabled: false,
-		useFingerprint: true,
+    	method: "cfp",
 		numberMatches: 3,
 		lengthTolerance: 0.2,
 		siteTolerance: 0.3,
@@ -92,7 +90,7 @@ export class FindSimilar extends NodeCore {
 	private initializeState(params: CtrlParams): void {
 
    	    this.state.enabled = params.enabled as boolean ?? false;
-        this.state.useFingerprint = params.useFingerprint as boolean ?? true;
+        this.state.method = params.method as string ?? "cfp";
         this.state.numberMatches = params.numberMatches as number ?? 3;
         this.state.lengthTolerance = params.lengthTolerance as number ?? 0.2;
         this.state.siteTolerance = params.siteTolerance as number ?? 0.3;
@@ -135,7 +133,6 @@ export class FindSimilar extends NodeCore {
 			idCollections: this.idCollections,
 			titleCollections: this.titleCollections,
 			distances: this.distances,
-			colors: this.colors,
 			aflow: this.aflow,
 			isPrototype: this.isPrototype,
 			spaceGroup: this.structure.crystal.spaceGroup,
@@ -208,7 +205,6 @@ export class FindSimilar extends NodeCore {
 			idCollections: [],
 			titleCollections: [],
 			distances: [],
-			colors: [],
 			isPrototype: [],
 			aflow: [],
 		};
@@ -216,7 +212,7 @@ export class FindSimilar extends NodeCore {
 		// Nothing to do
 		if(!this.state.enabled ||
 		   !this.structure?.atoms.length ||
-		   hasNoUnitCell(this.structure.crystal.basis)) {
+		   	hasNoUnitCell(this.structure.crystal.basis)) {
 
 			sendToClient(this.id, "results", emptyResult);
 
@@ -234,11 +230,10 @@ export class FindSimilar extends NodeCore {
 		this.idCollections.length = 0;
 		this.titleCollections.length = 0;
 		this.distances.length = 0;
-		this.colors.length = 0;
 		this.isPrototype.length = 0;
 		this.aflow.length = 0;
 
-		if(this.state.useFingerprint) {
+		if(this.state.method === "cfp") {
 
 			// Compute the input structure fingerprint
 			const fp = FindSimilar.computeFingerprint(atoms, crystal, duplicates);
@@ -254,13 +249,12 @@ export class FindSimilar extends NodeCore {
 				this.titleCollections.push(title);
 				this.idCollections.push(id);
 				this.distances.push(distance);
-				this.colors.push(FindSimilar.getBand(distance));
 
 				this.aflow.push(entry.proto ? entry.aflow ?? "" : "");
 				this.isPrototype.push(entry.proto ? 1 : 0);
 			}
 		}
-		else if(this.usePymatgenClassic) {
+		else if(this.state.method === "classic") {
 
 			// Use the original pymatgen method
 			const matcher = new PymatgenMatcherClassic(this.state.lengthTolerance,
@@ -289,11 +283,9 @@ export class FindSimilar extends NodeCore {
 				this.titleCollections.push(tags ? tags.mineral : "—");
 				this.idCollections.push(proto.idx);
 				this.distances.push(-1);
-				this.colors.push("#00FF00");
 
 				this.aflow.push(tags.aflow ? tags.aflow ?? "" : "");
 				this.isPrototype.push(1);
-
 			}
 		}
 		else {
@@ -315,21 +307,31 @@ export class FindSimilar extends NodeCore {
 				return;
 			}
 
+			// Compute the input structure fingerprint
+			const fp = FindSimilar.computeFingerprint(atoms, crystal, duplicates);
+
 			const len = Math.min(idx.length, this.state.numberMatches);
 			for(let i=0; i < len; ++i) {
 
 				const entry = getMetadataAtPosition(idx[i]);
 				if(!entry) continue;
 
+				const distance = getOneDistance(fp, idx[i]);
+
 				this.titleCollections.push(entry.title);
 				this.idCollections.push(entry.id);
-				this.distances.push(-1);
-				this.colors.push("#00FF00");
+				this.distances.push(distance);
 
 				this.aflow.push(entry.proto ? entry.aflow ?? "" : "");
 				this.isPrototype.push(entry.proto ? 1 : 0);
 			}
 		}
+
+		// Order by increasing distances
+		const order = this.distances
+								.map((d, idx) => ({d, idx}))
+								.toSorted((a, b) => a.d - b.d)
+								.map((e) => e.idx);
 
 		sendToClient(this.id, "results", {
 			idCollections: this.idCollections,
@@ -337,7 +339,7 @@ export class FindSimilar extends NodeCore {
 			distances: this.distances,
 			isPrototype: this.isPrototype,
 			aflow: this.aflow,
-			colors: this.colors
+			order
 		});
 	}
 
@@ -398,24 +400,6 @@ export class FindSimilar extends NodeCore {
 		return JSON.stringify(out);
 	}
 
-	/**
-	 * Assign color for the distance range
-	 *
-	 *	 #FF1700		over 0.15  - questionable relatives
-	 *	 #FFC200		0.12-0.15  - distant relatives
-	 *	 #D5FF00		0.04-0.12  - related structures
-	 *	 #00FF00		up to 0.04 - identical structures
-	 *
-	 * @param distance - Structure distance from the input one
-	 * @returns Color based on distance
-	 */
-	private static getBand(distance: number): string {
-
-	    if(distance <= 0.04) return "#00FF00";
-        if(distance <= 0.12) return "#D5FF00";
-		return distance <= 0.15 ? "#FFC200" : "#FF0000";
-	}
-
 	// > Channel handlers
 	/**
 	 * Channel handler for UI initialization
@@ -426,7 +410,7 @@ export class FindSimilar extends NodeCore {
 
 		return {
 			enabled: this.state.enabled,
-			useFingerprint: this.state.useFingerprint,
+			method: this.state.method,
         	numberMatches: this.state.numberMatches,
 			lengthTolerance: this.state.lengthTolerance,
 			siteTolerance: this.state.siteTolerance,
@@ -470,25 +454,44 @@ export class FindSimilar extends NodeCore {
 		const id = params.id as number;
 		if(id === undefined) return {result: "Empty file ID"};
 
-		const result = getStructure(id);
-		if(result === undefined) {
-			const message = `File for ID "${id}" not found`;
-			return {error: message};
-		}
-		const dataForClient: CtrlParams = result.proto ?
-			{
-				aflow: result.aflow,
-				pearson: result.pearson ?? "",
-				strukturbericht: result.strukturbericht ?? "",
-				mineral: result.title,
-				matrix: result.structure.crystal.basis,
-				atoms: FindSimilar.formatAtoms(result.structure.atoms)
-			} : {
-				matrix: result.structure.crystal.basis,
-				atoms: FindSimilar.formatAtoms(result.structure.atoms),
-				mineral: result.title,
-			};
+		let dataForClient: CtrlParams;
 
+		if(params.classic) {
+			const prototype = PymatgenMatcherClassic.prototypeGetStructure(id);
+			if(prototype === undefined) {
+				const message = `File for Aflow "${id}" not found`;
+				return {error: message};
+			}
+
+			dataForClient = {
+				aflow: id,
+				pearson: prototype.pearson,
+				strukturbericht: prototype.strukturbericht,
+				mineral: prototype.name,
+				matrix: prototype.structure.crystal.basis,
+				atoms: FindSimilar.formatAtoms(prototype.structure.atoms)
+			};
+		}
+		else {
+			const result = getStructure(id);
+			if(result === undefined) {
+				const message = `File for ID "${id}" not found`;
+				return {error: message};
+			}
+			dataForClient = result.proto ?
+				{
+					aflow: result.aflow,
+					pearson: result.pearson ?? "",
+					strukturbericht: result.strukturbericht ?? "",
+					mineral: result.title,
+					matrix: result.structure.crystal.basis,
+					atoms: FindSimilar.formatAtoms(result.structure.atoms)
+				} : {
+					matrix: result.structure.crystal.basis,
+					atoms: FindSimilar.formatAtoms(result.structure.atoms),
+					mineral: result.title,
+				};
+		}
 		createOrUpdateSecondaryWindow({
 			routerPath: "/prototype",
 			width: 1400,
@@ -510,7 +513,6 @@ export class FindSimilar extends NodeCore {
 			idCollections: this.idCollections,
 			titleCollections: this.titleCollections,
 			distances: this.distances,
-			colors: this.colors,
 			aflow: this.aflow,
 			isPrototype: this.isPrototype,
 			spaceGroup: this.structure!.crystal.spaceGroup,

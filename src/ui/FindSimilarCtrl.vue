@@ -25,11 +25,13 @@
 import {onUnmounted, reactive, ref, toRaw, watch} from "vue";
 import {resetNodeAlert, showNodeAlert} from "@/services/AlertMessage";
 import {askNode, receiveFromNode, sendToNode} from "@/services/RoutesClient";
+import {colorLegend, getBand} from "@/electron/match/DistanceColors";
 
 import ThrottledButton from "@/widgets/ThrottledButton.vue";
 import BlockButton from "@/widgets/BlockButton.vue";
 import DebouncedSlider from "@/widgets/DebouncedSlider.vue";
 import NodeAlert from "@/widgets/NodeAlert.vue";
+import TitledSlot from "@/widgets/TitledSlot.vue";
 
 // > Properties
 const {id, label} = defineProps<{
@@ -44,7 +46,7 @@ const {id, label} = defineProps<{
 // > Persistent state that is saved in the project file
 const state = reactive({
     enabled: false,
-    useFingerprint: true,
+    method: "cfp",
     numberMatches: 3,
     lengthTolerance: 0.2,
     siteTolerance: 0.3,
@@ -83,12 +85,7 @@ const results = reactive<ResultEntry[]>([]);
 
 /** Color legend */
 const showLegend = ref(false);
-const colorRanges = reactive([
-    {color: "#FF1700", range: "over 0.15",   label: "questionable relatives"},
-    {color: "#FFC200", range: "0.12 - 0.15", label: "distant relatives"},
-    {color: "#D5FF00", range: "0.04 - 0.12", label: "related structures"},
-    {color: "#00FF00", range: "up to 0.04",  label: "identical structures"},
-]);
+const colorRanges = reactive(colorLegend);
 
 // > Initialize ui
 resetNodeAlert();
@@ -96,7 +93,7 @@ resetNodeAlert();
 askNode(id, "init")
     .then((params) => {
         state.enabled = params.enableMatcher as boolean ?? false;
-        state.useFingerprint = params.useFingerprint as boolean ?? true;
+        state.method = params.method as string ?? "cfp";
         state.numberMatches = params.numberMatches as number ?? 3;
         state.lengthTolerance = params.lengthTolerance as number ?? 0.2;
         state.siteTolerance = params.siteTolerance as number ?? 0.3;
@@ -117,8 +114,6 @@ const resetParams = (): void => {
         lengthTolerance: 0.2,
         siteTolerance: 0.3,
         angleTolerance: 5,
-        noThreshold: false,
-        threshold: 0.01,
         numberMatches: 3,
     });
 };
@@ -131,12 +126,12 @@ receiveFromNode(id, "load-info", (params) => {
                       "matchers");
         formula.value = "";
         spaceGroup.value = "";
-        return;
     }
-
-    formula.value = params.formula as string ?? "";
-    const sg = params.spaceGroup as string;
-    spaceGroup.value = sg || "P1";
+    else {
+        formula.value = params.formula as string ?? "";
+        const sg = params.spaceGroup as string;
+        spaceGroup.value = sg || "P1";
+    }
 });
 
 /**
@@ -154,7 +149,10 @@ const showDetailsChanged = (show: boolean | null): void => {
 /** Pass state changes to the main process for saving in the project file */
 const stopWatcher = watch(state, (after) => {
 
-    if(after.enabled) busy.value = true;
+    if(after.enabled) {
+        busy.value = true;
+        results.length = 0;
+    }
     sendToNode(id, "state", toRaw(after));
 });
 
@@ -169,18 +167,20 @@ receiveFromNode(id, "results", (params) => {
     const distances = params.distances as number[] ?? [];
     const isPrototype = params.isPrototype as number[] ?? [];
     const aflow = params.aflow as string[] ?? [];
-    const colors = params.colors as string[] ?? [];
+    const order = params.order as number[] ?? [];
 
     const len = indices.length;
     results.length = len;
     for(let i=0; i < len; ++i) {
+
+        const idx = order[i];
         results[i] = {
-            idx: indices[i],
-            title: titles[i],
-            distance: distances[i],
-            isPrototype: isPrototype[i] !== 0,
-            aflow: aflow[i],
-            color: colors[i]
+            idx: indices[idx],
+            title: titles[idx],
+            distance: distances[idx],
+            isPrototype: isPrototype[idx] !== 0,
+            aflow: aflow[idx],
+            color: getBand(distances[idx])
         };
     }
 
@@ -191,15 +191,16 @@ receiveFromNode(id, "results", (params) => {
  * Display in a secondary window the corresponding structure
  *
  * @param fileId - Collection structure file ID
+ * @param classic - If the list comes from the Pymatgen list of structure
  */
-const selectResult = (fileId: number): void => {
+const selectResult = (fileId: number, classic=false): void => {
 
     if(fileId === undefined || waiting) return;
     setTimeout(() => {waiting = false;}, 500);
     waiting = true;
 
     // Open secondary window on the selected structure
-    askNode(id, "show", {id: fileId})
+    askNode(id, "show", {id: fileId, classic})
         .then((result) => {
             if(result.error) throw Error(result.error as string);
         })
@@ -214,8 +215,14 @@ const selectResult = (fileId: number): void => {
 <template>
 <v-container class="container">
   <v-switch v-model="state.enabled" label="Enable matching" class="mt-2 ml-1" />
-  <v-switch v-model="state.useFingerprint" label="Use fingerprint distances" class="mt-n2 ml-1" />
-  <v-switch v-model="showDetails" label="Show input details" class="mt-n2 ml-1 mb-0"
+  <titled-slot title="Matching method" class="mt-1 mb-2">
+    <v-btn-toggle v-model="state.method" mandatory class="ml-0">
+      <v-btn value="cfp">Fingerprint</v-btn>
+      <v-btn value="aflow">Aflow</v-btn>
+      <v-btn value="classic">Classic</v-btn>
+    </v-btn-toggle>
+  </titled-slot>
+  <v-switch v-model="showDetails" label="Show input details" class="ml-1 mb-0"
             @update:model-value="showDetailsChanged"/>
   <v-container v-if="showDetails" class="pl-1 pt-2 pb-0">
     <v-row>
@@ -235,11 +242,11 @@ const selectResult = (fileId: number): void => {
   <node-alert node="matchers" />
 
   <v-label class="separator-title">Similar structures</v-label>
-  <v-label v-if="busy"class="bigger-result">Working&hellip;</v-label>
+  <v-label v-if="busy"class="bigger-result mb-4">Working&hellip;</v-label>
   <v-container v-if="state.enabled && results.length > 0" class="mb-4 pa-0 pr-2">
       <v-container v-for="entry of results" :key="entry.idx" v-ripple
                   class="mb-3 py-1 pl-2 mr-n1 border-thin rounded-lg cursor-pointer"
-                  @click="selectResult(entry.idx)">
+                  @click="selectResult(entry.idx, state.method==='classic')">
         <v-label class="result-label pb-2 bigger-result cursor-pointer" v-html="entry.title" />
         <v-container v-if="entry.isPrototype" class="pa-0">
           <v-label class="bigger-result cursor-pointer">
@@ -255,9 +262,9 @@ const selectResult = (fileId: number): void => {
       </v-container>
   </v-container>
 
-  <v-switch v-if="state.useFingerprint" v-model="showLegend"
+  <v-switch v-if="state.method !== 'classic'" v-model="showLegend"
             label="Show color legend" class="mt-n2 ml-1 mb-n1" />
-  <v-container v-if="showLegend && state.useFingerprint" class="pb-0">
+  <v-container v-if="showLegend && state.method !== 'classic'" class="pb-0">
     <div v-for="n of colorRanges" :key="n.color" class="d-flex mb-1">
       <span :style="{backgroundColor: n.color}" class="mr-3">&emsp;</span>
       <span style="width: 5.5rem; margin-right: 3px;">{{ n.range }}</span>{{ n.label }}
@@ -271,7 +278,7 @@ const selectResult = (fileId: number): void => {
                       :min="1" :max="8" :step="1" class="mb-2 mt-2">
       <v-label :text="`Collection neighbors (${value})`" class="no-select" />
     </debounced-slider>
-    <v-container v-if="!state.useFingerprint" class="pa-0">
+    <v-container v-if="state.method !== 'cfp'" class="pa-0">
       <debounced-slider v-slot="{value}" v-model="state.lengthTolerance"
                         :min="0.05" :max="0.4" :step="0.05" class="mb-2 mt-2">
         <v-label :text="`Fractional length tolerance (${value.toFixed(2)})`" class="no-select" />

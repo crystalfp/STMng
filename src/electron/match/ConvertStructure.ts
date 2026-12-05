@@ -25,9 +25,10 @@
 import {readSync} from "node:fs";
 import {inv} from "mathjs";
 import {matrixToLattice} from "./Lattice";
-import {getAtomicSymbol} from "../modules/AtomData";
+import {getAtomicNumber, getAtomicSymbol} from "../modules/AtomData";
 import {hasNoUnitCell, invertBasis} from "../modules/Helpers";
-import type {Structure} from "@/types";
+import {EmptyStructure} from "../modules/EmptyStructure";
+import type {PositionType, Structure} from "@/types";
 import type {SNL, Site} from "./types";
 
 /**
@@ -143,4 +144,39 @@ export const dataToSNL = (fd: number, offset: number): SNL => {
 		});
 	}
 	return {lattice, sites};
+};
+
+/**
+ * Format aflow prototype as ordinary structure
+ *
+ * @param snl - Prototype structure from the aflow database
+ * @returns Prototype structure as STMng Structure
+ */
+export const snlToStructure = (snl: SNL): Structure => {
+
+	const structure = new EmptyStructure();
+
+	const m = snl.lattice.matrix;
+	structure.crystal = {
+		basis: [
+			m[0][0], m[0][1], m[0][2],
+			m[1][0], m[1][1], m[1][2],
+			m[2][0], m[2][1], m[2][2]
+		],
+		origin: [0, 0, 0],
+		spaceGroup: ""
+	};
+
+	for(const site of snl.sites) {
+
+		const atomZ = getAtomicNumber(site.species[0].element);
+		structure.atoms.push({
+			atomZ,
+			position: [...site.xyz] as PositionType,
+			label: site.label,
+			chain: ""
+		});
+	}
+
+	return structure;
 };

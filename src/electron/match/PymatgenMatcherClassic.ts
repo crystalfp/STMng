@@ -26,13 +26,42 @@ import {existsSync, readFileSync} from "node:fs";
 import {publicDirPath} from "../modules/GetPublicPath";
 import {getReducedStructure, getPrimitiveStructure} from "./Structure";
 import {StructureMatcher} from "./StructureMatcher";
+import {snlToStructure} from "./ConvertStructure";
 import type {PrototypeEntry, SNL, AdjunctMap, LibraryEntry,
 			 Prototype, PrototypeTags} from "./types";
+import type {PrototypeStructure} from "../modules/StructureCollection";
 
+// Cached data from files
 let cachedAflowPrototypes: PrototypeEntry[] = [];
 let cachedAflowSourcePrototypes: LibraryEntry[] = [];
 const aflowAdjunctMap = new Map<string, AdjunctMap>();
-// const aflowSrcMap = new Map<string, number>();
+
+/**
+ * Load the cached files
+ */
+const cachePymatgenSet = (): void => {
+
+	if(cachedAflowPrototypes.length > 0) return;
+
+	const filePath = publicDirPath("aflow_prepared_prototypes.json");
+	const adjunctPath = publicDirPath("mineral_overrides.json");
+	const prototypesPath = publicDirPath("aflow_prototypes.json");
+
+	const aflowPrototypeLibraryRaw = readFileSync(filePath, "utf8");
+	cachedAflowPrototypes = JSON.parse(aflowPrototypeLibraryRaw) as PrototypeEntry[];
+	if(cachedAflowPrototypes.length === 0) throw Error("No prototypes loaded");
+
+	if(existsSync(adjunctPath)) {
+		const adjunctRaw = readFileSync(adjunctPath, "utf8");
+		if(adjunctRaw) {
+			const adjunct = JSON.parse(adjunctRaw) as Record<string, AdjunctMap>;
+			for(const entry in adjunct) aflowAdjunctMap.set(entry, adjunct[entry]);
+		}
+	}
+
+	const rawResult = readFileSync(prototypesPath, "utf8");
+	cachedAflowSourcePrototypes = JSON.parse(rawResult) as LibraryEntry[];
+};
 
 export class PymatgenMatcherClassic {
 
@@ -59,39 +88,8 @@ export class PymatgenMatcherClassic {
 		this.initialStol = initialStol;
 		this.initialAngleTol = initialAngleTol;
 
-		// Previous method
-		PymatgenMatcherClassic.loadPymatgenSet();
-	}
-
-	/**
-	 * Load the cached files
-	 */
-	private static loadPymatgenSet(): void {
-
-		if(cachedAflowPrototypes.length > 0) return;
-
-		const filePath = publicDirPath("aflow_prepared_prototypes.json");
-		const adjunctPath = publicDirPath("mineral_overrides.json");
-		const prototypesPath = publicDirPath("aflow_prototypes.json");
-
-		const aflowPrototypeLibraryRaw = readFileSync(filePath, "utf8");
-		cachedAflowPrototypes = JSON.parse(aflowPrototypeLibraryRaw) as PrototypeEntry[];
-		if(cachedAflowPrototypes.length === 0) throw Error("No prototypes loaded");
-
-		if(existsSync(adjunctPath)) {
-			const adjunctRaw = readFileSync(adjunctPath, "utf8");
-			if(adjunctRaw) {
-				const adjunct = JSON.parse(adjunctRaw) as Record<string, AdjunctMap>;
-				for(const entry in adjunct) aflowAdjunctMap.set(entry, adjunct[entry]);
-			}
-		}
-
-		const rawResult = readFileSync(prototypesPath, "utf8");
-		cachedAflowSourcePrototypes = JSON.parse(rawResult) as LibraryEntry[];
-
-		// for(let i=0; i < cachedAflowSourcePrototypes.length; ++i) {
-		// 	aflowSrcMap.set(cachedAflowSourcePrototypes[i].tags.aflow, i);
-		// }
+		// Cache Pymatgen prototypes set
+		cachePymatgenSet();
 	}
 
 	/**
@@ -200,6 +198,28 @@ export class PymatgenMatcherClassic {
 			aflow,
 			strukturbericht: tags.strukturbericht,
 			mineral
+		};
+	}
+
+	/**
+	 * Get prototype for a given UID formatted for reader
+	 *
+	 * @param aflow - Aflow UID
+	 * @returns Prototype data as ordinary structure (undefined if not found)
+	 */
+	static prototypeGetStructure(idx: number): PrototypeStructure | undefined {
+
+		const proto = cachedAflowSourcePrototypes[idx];
+		if(!proto) return undefined;
+
+		const tags = PymatgenMatcherClassic.correctTags(proto.tags.aflow, proto.tags);
+
+		return {
+			pearson: tags.pearson,
+			aflow: proto.tags.aflow,
+			strukturbericht: tags.strukturbericht,
+			name: tags.mineral,
+			structure: snlToStructure(proto.snl)
 		};
 	}
 }

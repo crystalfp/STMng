@@ -84,9 +84,8 @@ interface CollectionsIndex {
 
 /**
  * prototypeGetStructure return type
- * @notExported
  */
-interface PrototypeStructure {
+export interface PrototypeStructure {
 
 	/** Pearson symbol */
 	pearson: string;
@@ -417,6 +416,12 @@ class StructureCollection {
 		return (1 - distance)/2;
 	}
 
+	/**
+	 * Remove HTML from label
+	 *
+	 * @param label - Label in HTMl format
+	 * @returns The same label stripped of HTML tags
+	 */
 	private static removeHtml(label: string): string {
 
 		return label
@@ -551,8 +556,9 @@ class StructureCollection {
 			// Check if this is an excluded file
 			if(this.cfp![fpIdx*this.cfpLength] < -1) continue;
 
-			// Compute distance
-			const dist = this.computeFpDistance(fp, fpIdx);
+			// Compute distance (and erase small rounding errors)
+			let dist = this.computeFpDistance(fp, fpIdx);
+			if(dist < 0) dist = 0;
 
 			// Get the entries index
 			const entryIdx = this.mapCfp.get(fpIdx)![0];
@@ -572,6 +578,29 @@ class StructureCollection {
 			});
 		}
 		return out;
+	}
+
+	/**
+	 * Compute fp distance with one of the collection entries
+	 *
+	 * @param fp - Fingerprint to test
+	 * @param entryIdx - Index of the testing entry in the collection
+	 * @returns distance between the two fingerprints (-1 on error)
+	 */
+	getOneDistance(fp: Float64Array, entryIdx: number): number {
+
+		// Get position in the unordered entries list
+		const position = this.mapPosition.get(entryIdx);
+		if(position === undefined) return -1;
+
+		// Check if it is a valid entry
+		const entry = this.entries?.[position];
+		if(!entry) return -1;
+
+		const fpIdx = entry.fpIdx;
+
+		// Check if this is an excluded file otherwise compute distance
+		return (this.cfp![fpIdx*this.cfpLength] < -1) ? -1 : this.computeFpDistance(fp, fpIdx);
 	}
 
 	// > Access the singleton instance
@@ -604,6 +633,16 @@ class StructureCollection {
 export const collectionsGetNearestStructures = (fp: Float64Array,
 											    n=1): SimilarStructuresEntry[] =>
 	StructureCollection.getInstance().getNearestStructures(fp, n);
+
+	/**
+	 * Compute fp distance with one of the collection entries
+	 *
+	 * @param fp - Fingerprint to test
+	 * @param entryIdx - Index of the testing entry in the collection
+	 * @returns distance between the two fingerprints
+	 */
+export const getOneDistance = (fp: Float64Array, entryIdx: number): number =>
+	StructureCollection.getInstance().getOneDistance(fp, entryIdx);
 
 /**
  * Prepare the list of entries for querying the prototype database
