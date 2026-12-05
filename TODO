@@ -22,8 +22,11 @@ To do:
   ☐ Find font with better subscripts
   ☐ Add color legend to orthoslice and isosurfaces
   ☐ Remove `querySelector` (use ref)
-  ☐ Add color legend for the number of bonds (Bonds)
+  ✔ Add color legend for the number of bonds (Bonds) @done(2026-12-03 15:09)
   ☐ From aflow UID to the encyclopedia page (search does not work on the page)
+  ☐ Find similar: color for related is not readable for light theme
+  ☐ In read special collections display synonyms
+  ✔ Add distance to aflow find similar @done(2026-12-05 08:42)
 
 Performance:
   ☐ Use web worker for heavy rendering <https://vueuse.org/core/useWebWorkerFn/> to unblock UI
