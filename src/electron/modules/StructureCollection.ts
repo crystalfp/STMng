@@ -60,7 +60,6 @@ interface PrototypesAdd {
 
 /**
  * Entries in the .idx file "index" array
- * @notExported
  */
 type CollectionsEntry = CollectionsCommon & (
 	/** Special collection entries */
@@ -725,8 +724,8 @@ export const getMetadata = (idx: number): CollectionsEntry | undefined =>
  * @param position - Position of the structure metadata to return
  * @returns Metadata of the selected structure or undefined if not found
  */
-export const getMetadataAtPosition = (idx: number): CollectionsEntry | undefined =>
-				StructureCollection.getInstance().getMetadataAtPosition(idx);
+export const getMetadataAtPosition = (position: number): CollectionsEntry | undefined =>
+				StructureCollection.getInstance().getMetadataAtPosition(position);
 
 /**
  * Get structure name and synonyms

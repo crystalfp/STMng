@@ -68,7 +68,6 @@ export const getReducedStructure = (snl: SNL): SNL => {
 
 /**
  * Result of site search
- * @notExported
  */
 interface SiteElement {
     element: string;

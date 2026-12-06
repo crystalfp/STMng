@@ -55,6 +55,9 @@ const cacheReducedCollection = (): void => {
 	closeSync(fd);
 };
 
+/**
+ * Matcher that provides the original code from Pymatgen
+ */
 export class PymatgenMatcher {
 
 	private readonly initialLtol: number;

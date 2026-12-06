@@ -63,6 +63,9 @@ const cachePymatgenSet = (): void => {
 	cachedAflowSourcePrototypes = JSON.parse(rawResult) as LibraryEntry[];
 };
 
+/**
+ * Matcher that provides the original code and data from Pymatgen
+ */
 export class PymatgenMatcherClassic {
 
 	private readonly initialLtol: number;
@@ -75,7 +78,6 @@ export class PymatgenMatcherClassic {
 	 * Tolerances as defined in StructureMatcher. Tolerances will be
      * gradually decreased until only a single match is found (if possible).
 	 *
-	 * @param preprocessedPrototypes - The list of prototypes preprocessed from the Aflow list
 	 * @param initialLtol - Fractional length tolerance
 	 * @param initialStol - Site tolerance
 	 * @param initialAngleTol - Angle tolerance
@@ -204,7 +206,7 @@ export class PymatgenMatcherClassic {
 	/**
 	 * Get prototype for a given UID formatted for reader
 	 *
-	 * @param aflow - Aflow UID
+	 * @param idx - Index in the full collections list
 	 * @returns Prototype data as ordinary structure (undefined if not found)
 	 */
 	static prototypeGetStructure(idx: number): PrototypeStructure | undefined {

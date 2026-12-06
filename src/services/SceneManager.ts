@@ -36,7 +36,6 @@ import type {StructureRenderInfo} from "@/types";
 
 /**
  * Routines related to the 3D scene
- * @notExported
  */
 export class SceneManager {
 

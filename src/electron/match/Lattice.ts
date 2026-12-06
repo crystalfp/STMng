@@ -277,7 +277,6 @@ function isClose(array1: number[][], array2: number[][], atol: number): boolean[
 
 /**
  * Results of neighbor search
- * @notExported
  */
 interface NeighborResult {
     coord: number[];

@@ -72,7 +72,7 @@ export abstract class NodeCore {
 	/**
 	 * Routine called when another node notifies the current one
 	 *
-	 * @param data - The structure received by the subscribed node
+	 * @param _data - The structure received by the subscribed node
 	 * @throws Error.
 	 * If the node calls fromPreviousNode without overriding it
 	 */

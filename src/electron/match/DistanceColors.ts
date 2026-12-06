@@ -23,9 +23,21 @@
  * along with STMng. If not, see https://gnu.org/licenses/ .
  */
 /**
+ * Colormap legend type
+ * @notExported
+ */
+interface ColorLegend {
+    /** Legend entry color */
+    color: string;
+    /** Range of the entry */
+    range: string;
+    /** Meaning of the entry */
+    label: string;
+}
+/**
  * Colormap legend
  */
-export const colorLegend = [
+export const colorLegend: ColorLegend[] = [
     {color: "#FF1700", range: "over 0.15",   label: "questionable relatives"},
     {color: "#FFC200", range: "0.12 – 0.15", label: "distant relatives"},
     {color: "#BCDF09", range: "0.04 – 0.12", label: "related structures"},
@@ -37,7 +49,7 @@ export const colorLegend = [
  *
  *	 #FF1700		over 0.15  - questionable relatives
  *	 #FFC200		0.12-0.15  - distant relatives
- *	 #D5FF00		0.04-0.12  - related structures
+ *	 #D5FF00		0.04-0.12  - related structures (was original color not contrasting on light theme)
  *	 #00FF00		up to 0.04 - identical structures
  *
  * @param distance - Distance between structures
