@@ -85,6 +85,7 @@ export class ReaderLAMMPStrj implements ReaderImplementation {
 		const boxValues: BasisType = [0, 0, 0, 0, 0, 0, 0, 0, 0];
 
 		const reader = createInterface(createReadStream(filename, {encoding: "utf8"}));
+		// eslint-disable-next-line @stylistic/keyword-spacing
 		for await (const lineRaw of reader) {
 
 			const line = lineRaw.trim();

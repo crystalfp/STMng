@@ -52,6 +52,7 @@ export class ReaderSHELX implements ReaderImplementation {
 		let ignoreNext = false;
 
 		const reader = createInterface(createReadStream(filename, {encoding: "utf8"}));
+		// eslint-disable-next-line @stylistic/keyword-spacing
 		for await (const line of reader) {
 
 			const lineUC = line.toUpperCase();

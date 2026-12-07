@@ -78,6 +78,7 @@ export class ReaderGAUSSIAN implements ReaderImplementation {
 		structure.volume = [{sides: [0, 0, 0], values: []}];
 
 		const stream = createInterface(createReadStream(filename, {encoding: "utf8"}));
+		// eslint-disable-next-line @stylistic/keyword-spacing
 		for await (const line of stream) {
 
 			const fields = line.trim().split(spaces);

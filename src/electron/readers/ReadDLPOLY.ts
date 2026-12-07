@@ -69,6 +69,7 @@ export class ReaderDLPOLY implements ReaderImplementation {
 		let keytrj = 0;
 
 		const reader = createInterface(createReadStream(filename, {encoding: "utf8"}));
+		// eslint-disable-next-line @stylistic/keyword-spacing
 		for await (const line of reader) {
 
 			const fields = line.trim().split(spaces);

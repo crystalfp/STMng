@@ -49,6 +49,7 @@ export class ReaderXYZ implements ReaderImplementation {
 		let step = -1;
 		let atoms: Atom[];
 		const reader = createInterface(createReadStream(filename, {encoding: "utf8"}));
+		// eslint-disable-next-line @stylistic/keyword-spacing
 		for await (const lineRaw of reader) {
 
 			if(numberAtoms === 0) {

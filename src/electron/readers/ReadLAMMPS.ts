@@ -51,6 +51,7 @@ export class ReaderLAMMPS implements ReaderImplementation {
 		let ntypes = 0;
 
 		const reader = createInterface(createReadStream(filename, {encoding: "utf8"}));
+		// eslint-disable-next-line @stylistic/keyword-spacing
 		for await (const lineRaw of reader) {
 
 			const line = lineRaw.trim();

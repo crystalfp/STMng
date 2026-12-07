@@ -78,6 +78,7 @@ export const readAuxXDATCAR = async (filename: string,
 	else structures = [];
 
 	const stream = createInterface(createReadStream(filename, {encoding: "utf8"}));
+	// eslint-disable-next-line @stylistic/keyword-spacing
 	for await (const line of stream) {
 
 		switch(lineType) {

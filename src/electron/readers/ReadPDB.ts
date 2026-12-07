@@ -109,6 +109,7 @@ export class ReaderPDB implements ReaderImplementation {
 		let tryStartStep = true;
 
 		const reader = createInterface(createReadStream(filename, {encoding: "utf8"}));
+		// eslint-disable-next-line @stylistic/keyword-spacing
 		for await (const line of reader) {
 
 			// Extract record type

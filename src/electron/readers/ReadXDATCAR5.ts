@@ -79,6 +79,7 @@ export class ReaderXDATCAR5 implements ReaderImplementation {
 		let atomIdx = 0;
 
 		const stream = createInterface(createReadStream(filename, {encoding: "utf8"}));
+		// eslint-disable-next-line @stylistic/keyword-spacing
 		for await (const lineRaw of stream) {
 
 			// Remove comments and "selective" line

@@ -81,6 +81,7 @@ export class ReaderCHGCAR implements ReaderImplementation {
 		let volumeIndex = 0;
 
 		const stream = createInterface(createReadStream(filename, {encoding: "utf8"}));
+		// eslint-disable-next-line @stylistic/keyword-spacing
 		for await (const line of stream) {
 
 			switch(lineType) {

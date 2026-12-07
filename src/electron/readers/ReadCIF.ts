@@ -164,6 +164,7 @@ export class ReaderCIF implements ReaderImplementation {
 
 		// Read file by line
 		const reader = createInterface(createReadStream(filename, {encoding: "utf8"}));
+		// eslint-disable-next-line @stylistic/keyword-spacing
 		for await (const line of reader) {
 
 			// Clear line from comments and control characters
