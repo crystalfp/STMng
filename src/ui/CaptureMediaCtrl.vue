@@ -70,7 +70,7 @@ const startStop = computed(() => (controlStore.movie ? "Stop recording" : "Start
 
   <v-label class="mt-8 separator-title">STL</v-label>
 
-  <titled-slot title="Format:" inline class="mt-4 ml-1 mb-4">
+  <titled-slot title="Format:" inline class="mt-4 ml-1 mb-3">
     <v-btn-toggle v-model="configStore.camera.stlFormat" mandatory>
       <v-btn value="ascii">ASCII</v-btn>
       <v-btn value="binary">Binary</v-btn>

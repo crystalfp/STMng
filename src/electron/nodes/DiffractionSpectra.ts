@@ -1,5 +1,5 @@
 /**
- * Computes and display the X-Ray Diffraction pattern of a crystal structure.
+ * Computes and display the Diffraction spectra (X-Ray and Neutron) of a crystal structure.
  *
  * @packageDocumentation
  *
@@ -25,13 +25,15 @@
 import {ipcMain, dialog} from "electron";
 import {writeFileSync} from "node:fs";
 import {NodeCore} from "../modules/NodeCore";
-import {XRDCalculator, type DiffractionPatternResult} from "../modules/XRDCalculator";
+import {XRDCalculator} from "../spectra/XRDCalculator";
+import {NDCalculator} from "../spectra/NDCalculator";
 import {createOrUpdateSecondaryWindow, isSecondaryWindowOpen,
 		sendToSecondaryWindow} from "../modules/WindowsUtilities";
 import {sendAlertToClient, sendToClient} from "../modules/ToClient";
 import {markDuplicates} from "../modules/MarkDuplicates";
 import {hasUnitCell} from "../modules/Helpers";
 import type {Structure, CtrlParams, ChannelDefinition} from "@/types";
+import type {DiffractionSpectraResult} from "../spectra/types";
 
 /** Points coordinates for the chart */
 interface LineCoordinates {
@@ -41,11 +43,12 @@ interface LineCoordinates {
 	y: number[];
 }
 
-export class DiffractionPattern extends NodeCore {
+export class DiffractionSpectra extends NodeCore {
 
 	private structure: Structure | undefined;
 	private readonly xrd = new XRDCalculator();
-	private xy: DiffractionPatternResult = {twoTheta: [], intensity: [], label: []};
+	private readonly nd = new NDCalculator();
+	private xy: DiffractionSpectraResult = {twoTheta: [], intensity: [], label: []};
 	private channelSavePointsOpened = false;
 	private channelSavePeaksOpened = false;
 	private lineCoordinates: LineCoordinates = {x: [], y: []};
@@ -57,7 +60,11 @@ export class DiffractionPattern extends NodeCore {
 		width: 0.1,
 		wavelengthCode: "CuKa",
 		wavelengthNumeric: 1.54184,
-		threshold: 3
+		threshold: 3,
+
+		method: "xrd",
+		neutronCode: "Thermal",
+		neutronWavelength: 0.15400
 	};
 
 	private readonly channels: ChannelDefinition[] = [
@@ -105,14 +112,22 @@ export class DiffractionPattern extends NodeCore {
 
 		// Compute spectra
 		try {
-			this.xy = this.xrd.getDiffractionPattern(this.structure,
-													this.state.wavelengthCode,
-													true,
-													this.state.thetaLow,
-													this.state.thetaHigh);
+			this.xy = this.state.method === "xrd" ?
+							this.xrd.getDiffractionSpectra(this.structure,
+														this.state.wavelengthCode,
+														true,
+														this.state.thetaLow,
+														this.state.thetaHigh,
+														this.state.wavelengthNumeric) :
+							this.nd.getDiffractionSpectra(this.structure,
+														this.state.neutronCode,
+														true,
+														this.state.thetaLow,
+														this.state.thetaHigh,
+														this.state.neutronWavelength);
 		}
 		catch(error: unknown) {
-			sendAlertToClient(`Error in getDiffractionPattern: ${(error as Error).message}`);
+			sendAlertToClient(`Error in getDiffractionSpectra: ${(error as Error).message}`);
 			return;
 		}
 
@@ -135,6 +150,10 @@ export class DiffractionPattern extends NodeCore {
 		this.state.width = params.width as number ?? 0.1;
 		this.state.wavelengthCode = params.wavelengthCode as string ?? "CuKa";
 		this.state.wavelengthNumeric = params.wavelengthNumeric as number ?? 1.54184;
+
+    	this.state.method = params.method as string ?? "xrd";
+    	this.state.neutronCode = params.neutronCode as string ?? "Thermal";
+    	this.state.neutronWavelength = params.neutronWavelength as number ?? 0.15400;
 	}
 
 	loadStatus(params: CtrlParams): void {
@@ -178,12 +197,12 @@ export class DiffractionPattern extends NodeCore {
 
 		// Chart of the line spectra
 		this.lineCoordinates = this.state.width > 0 ?
-									DiffractionPattern.smoothPeaks(xCleaned,
+									DiffractionSpectra.smoothPeaks(xCleaned,
 													 yCleaned,
 													 this.state.thetaLow,
 													 this.state.thetaHigh,
 													 this.state.width) :
-									DiffractionPattern.hardPeaks(xCleaned,
+									DiffractionSpectra.hardPeaks(xCleaned,
 												   yCleaned,
 												   this.state.thetaLow,
 												   this.state.thetaHigh);
@@ -195,15 +214,15 @@ export class DiffractionPattern extends NodeCore {
 			lineX: this.lineCoordinates.x,
 			lineY: this.lineCoordinates.y,
 			lineSmooth: this.state.width > 0,
-			range: [this.state.thetaLow, this.state.thetaHigh],
+			range: [this.state.thetaLow, this.state.thetaHigh]
 		};
 	}
 
 	/**
 	 * Smooth the diffraction peaks using a gaussian
 	 *
-	 * @param x - Diffraction pattern peak positions
-	 * @param y - Diffraction pattern peak intensities (already scaled)
+	 * @param x - Diffraction spectra peak positions
+	 * @param y - Diffraction spectra peak intensities (already scaled)
 	 * @param min - Theta min value
 	 * @param max - Theta max value
 	 * @param width - Width of the gaussian to be used to smooth the peaks (FWHM)
@@ -260,8 +279,8 @@ export class DiffractionPattern extends NodeCore {
 	/**
 	 * The computed diffraction peaks without smoothing
 	 *
-	 * @param twoTheta - Diffraction pattern peak positions
-	 * @param intensity - Diffraction pattern peak intensities (already scaled)
+	 * @param twoTheta - Diffraction spectra peak positions
+	 * @param intensity - Diffraction spectra peak intensities (already scaled)
 	 * @param min - Theta min value
 	 * @param max - Theta max value
 	 * @returns Array of points coordinates to be used in the chart
@@ -301,12 +320,16 @@ export class DiffractionPattern extends NodeCore {
 			wavelengthCode: this.state.wavelengthCode,
 			wavelengthCodes: XRDCalculator.getWavelengthNames(),
 			wavelengthNumeric: this.state.wavelengthNumeric,
-			threshold: this.state.threshold
+			threshold: this.state.threshold,
+			neutronCodes: NDCalculator.getWavelengthNames(),
+			neutronCode: this.state.neutronCode,
+			neutronWavelength: this.state.neutronWavelength,
+			method: this.state.method
 		};
 	}
 
 	/**
-	 * Channel handler for compute and show diffraction pattern if the window is already open
+	 * Channel handler for compute and show diffraction spectra if the window is already open
 	 */
 	private channelCompute(params: CtrlParams): void {
 
@@ -315,12 +338,18 @@ export class DiffractionPattern extends NodeCore {
 		const thetaLow = params.thetaLow as number ?? 0;
 		const thetaHigh = params.thetaHigh as number ?? 90;
 		const threshold = params.threshold as number ?? 3;
+		const neutronCode = params.neutronCode as string ?? "Thermal";
+		const neutronWavelength = params.neutronWavelength as number ?? 0.15400;
+		const method = params.method as string ?? "xrd";
 
 		const recompute = this.state.wavelengthCode !== wavelengthCode ||
 						  this.state.wavelengthNumeric !== wavelengthNumeric ||
 						  this.state.thetaLow !== thetaLow ||
 						  this.state.thetaHigh !== thetaHigh ||
-						  this.state.threshold !== threshold;
+						  this.state.threshold !== threshold ||
+						  this.state.neutronCode !== neutronCode ||
+						  this.state.neutronWavelength !== neutronWavelength ||
+						  this.state.method !== method;
 
 		this.state.wavelengthCode = wavelengthCode;
 		this.state.wavelengthNumeric = wavelengthNumeric;
@@ -328,21 +357,31 @@ export class DiffractionPattern extends NodeCore {
 		this.state.thetaHigh = thetaHigh;
 		this.state.width = params.width as number ?? 0.1;
 		this.state.threshold = threshold;
+		this.state.neutronCode = neutronCode;
+		this.state.neutronWavelength = neutronWavelength;
+		this.state.method = method;
 
 		// Compute spectra if the view window is open
 		if(!(this.structure && isSecondaryWindowOpen("/chart"))) return;
 
 		if(recompute) {
 			try {
-				this.xy = this.xrd.getDiffractionPattern(this.structure,
+				this.xy = method === "xrd" ?
+								this.xrd.getDiffractionSpectra(this.structure,
 															this.state.wavelengthCode,
 															true,
 															this.state.thetaLow,
 															this.state.thetaHigh,
-															this.state.wavelengthNumeric);
+															this.state.wavelengthNumeric) :
+								this.nd.getDiffractionSpectra(this.structure,
+															this.state.neutronCode,
+															true,
+															this.state.thetaLow,
+															this.state.thetaHigh,
+															this.state.neutronWavelength);
 			}
 			catch(error: unknown) {
-				sendAlertToClient(`Error in getDiffractionPattern: ${(error as Error).message}`);
+				sendAlertToClient(`Error in getDiffractionSpectra: ${(error as Error).message}`);
 				return;
 			}
 		}
@@ -355,7 +394,7 @@ export class DiffractionPattern extends NodeCore {
 	}
 
 	/**
-	 * Channel handler for compute and show diffraction pattern when the chart window is requested
+	 * Channel handler for compute and show diffraction spectra when the chart window is requested
 	 */
 	private channelOpen(): void {
 
@@ -363,15 +402,22 @@ export class DiffractionPattern extends NodeCore {
 
 		// Compute spectra
 		try {
-			this.xy = this.xrd.getDiffractionPattern(this.structure,
+			this.xy = this.state.method === "xrd" ?
+							this.xrd.getDiffractionSpectra(this.structure,
 														this.state.wavelengthCode,
 														true,
 														this.state.thetaLow,
 														this.state.thetaHigh,
-														this.state.wavelengthNumeric);
+														this.state.wavelengthNumeric) :
+							this.nd.getDiffractionSpectra(this.structure,
+														this.state.neutronCode,
+														true,
+														this.state.thetaLow,
+														this.state.thetaHigh,
+														this.state.neutronWavelength);
 		}
 		catch(error: unknown) {
-			sendAlertToClient(`Error in getDiffractionPattern: ${(error as Error).message}`);
+			sendAlertToClient(`Error in getDiffractionSpectra: ${(error as Error).message}`);
 			return;
 		}
 
@@ -383,7 +429,7 @@ export class DiffractionPattern extends NodeCore {
 			routerPath: "/chart",
 			width: 1150,
 			height: 800,
-			title: "X-Ray diffraction pattern",
+			title: `${this.state.method === "xrd" ? "X-Ray" : "Neutron"} diffraction spectra`,
 			data: dataToSend
 		});
 

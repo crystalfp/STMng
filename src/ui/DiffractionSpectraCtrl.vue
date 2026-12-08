@@ -30,6 +30,7 @@ import type {CtrlParams} from "@/types";
 import DebouncedRangeSlider from "@/widgets/DebouncedRangeSlider.vue";
 import DebouncedSlider from "@/widgets/DebouncedSlider.vue";
 import ThrottledButton from "@/widgets/ThrottledButton.vue";
+import TitledSlot from "@/widgets/TitledSlot.vue";
 
 /** List of codes for the v-select widget */
 interface WavelengthCodes {
@@ -43,6 +44,7 @@ interface WavelengthCodes {
 
 const wavelengthCodes = reactive<WavelengthCodes[]>([]);
 const enableComputation = ref(false);
+const neutronCodes = reactive<WavelengthCodes[]>([]);
 
 // > Persistent state that is saved in the project file
 // Except thetaLow and thetaHigh that are combined in the theta variable
@@ -50,7 +52,11 @@ const state = reactive({
     width: 0.1,
     threshold: 3,
     wavelengthCode: "CuKa",
-    wavelengthNumeric: 1.54184
+    wavelengthNumeric: 1.54184,
+
+    method: "xrd",
+    neutronCode: "Thermal",
+    neutronWavelength: 0.15400
 });
 const theta = ref([0, 90]);
 
@@ -78,6 +84,14 @@ askNode(id, "init")
         state.wavelengthCode = params.wavelengthCode as string ?? "CuKa";
         state.wavelengthNumeric = params.wavelengthNumeric as number ?? 1.54184;
         state.threshold = params.threshold as number ?? 3;
+
+        neutronCodes.length = 0;
+        const ncodes = params.neutronCodes as string[] ?? [];
+        for(const code of ncodes) neutronCodes.push({title: code, value: code});
+        neutronCodes.push({type:  "divider"}, {title: "Manual", value: "Manual"});
+        state.neutronCode = params.neutronCode as string ?? "Thermal";
+        state.neutronWavelength = params.neutronWavelength as number ?? 0.15400;
+        state.method = params.method as string ?? "xrd";
     })
     .catch((error: Error) => {
         showSystemAlert(`Error from UI init for ${label}: ${error.message}`);
@@ -92,7 +106,10 @@ watchEffect(() => {
         thetaLow: theta.value[0],
         thetaHigh: theta.value[1],
         width: state.width,
-        threshold: state.threshold
+        threshold: state.threshold,
+        method: state.method,
+        neutronCode: state.neutronCode,
+        neutronWavelength: state.neutronWavelength
     });
 });
 
@@ -106,17 +123,35 @@ receiveFromNode(id, "enable", (params: CtrlParams) => {
 
 <template>
 <v-container class="container">
-  <v-select v-model="state.wavelengthCode" :items="wavelengthCodes"
-            class="my-4" label="Wavelength"/>
-  <v-number-input v-if="state.wavelengthCode === 'Manual'"
+
+  <titled-slot title="Diffraction method:" inline class="mt-6">
+    <v-btn-toggle v-model="state.method" mandatory class="ml-0">
+      <v-btn value="xrd">X-Ray</v-btn>
+      <v-btn value="nd">Neutron</v-btn>
+    </v-btn-toggle>
+  </titled-slot>
+
+  <v-container v-if="state.method === 'xrd'" class="pa-0 mt-6">
+    <v-select v-model="state.wavelengthCode" :items="wavelengthCodes"
+              class="my-4" label="Wavelength"/>
+    <v-number-input v-if="state.wavelengthCode === 'Manual'"
                   v-model="state.wavelengthNumeric" :hide-details="true"
                   label="Numeric wavelength" :precision="6" class="mb-4"
                   :min="0.1" :max="4" :step="0.1" />
+  </v-container>
+  <v-container v-else-if="state.method === 'nd'" class="pa-0 mt-6">
+    <v-select v-model="state.neutronCode" :items="neutronCodes"
+            class="my-4" label="Neutrons"/>
+    <v-number-input v-if="state.neutronCode === 'Manual'"
+                  v-model="state.neutronWavelength" :hide-details="true"
+                  label="Numeric wavelength" :precision="5" class="mb-4"
+                  :min="0.001" :max="4" :step="0.00001" />
+  </v-container>
   <debounced-range-slider v-slot="{values}" v-model="theta"
                           :step="0.01" :min="0" :max="90"
-                          class="ml-2 mt-2 pr-6">
+                          class="ml-2 pr-6">
     <v-label :text="`Two theta range (${values[0].toFixed(2)} – ${values[1].toFixed(2)})`"
-             class="ml-n2 no-select"/>
+             class="ml-n2 mt-2 no-select"/>
   </debounced-range-slider>
   <debounced-slider v-slot="{value}" v-model="state.width"
                     :min="0" :max="1" :step="0.05" class="ml-2 mb-2">

@@ -25,9 +25,9 @@
 import {Lattice} from "../pymatgen/Lattice2";
 import {ReciprocalLattice, type ReciprocalPoint} from "../pymatgen/ReciprocalLattice";
 import {ATOMIC_SCATTERING_PARAMS} from "../pymatgen/AtomicScatteringParams";
-import {getAtomicSymbol} from "./AtomData";
+import {getAtomicSymbol} from "../modules/AtomData";
 import type {Structure, PositionType} from "@/types";
-import {RAD2DEG, DEG2RAD} from "./Helpers";
+import {RAD2DEG, DEG2RAD} from "../modules/Helpers";
 
 /** Type of the XRD calculator output */
 export interface DiffractionPatternResult {
@@ -71,7 +71,7 @@ const WAVELENGTHS: Record<string, number> = {
 };
 
 /**
- * Compute the X-Ray diffraction pattern of a crystal structure
+ * Compute the X-Ray diffraction spectra of a crystal structure
  */
 export class XRDCalculator {
 
@@ -98,11 +98,12 @@ export class XRDCalculator {
        Defaults to true. Use false if you need the absolute values to combine XRD plots.
 	 * @param thetaLow - Low value for range of two_thetas to calculate in degrees. Defaults to 0.
 	 * @param thetaHigh - High value for range of two_thetas to calculate in degrees. Defaults to 90.
-	 * @returns The computed diffraction pattern
+     * @param wavelengthNumeric - Optional wavelength when wavelengthCode is "Manual"
+	 * @returns The computed diffraction spectra
      * @throws Error.
      * Unable to calculate XRD pattern as there is no scattering coefficients for specie
 	 */
-    getDiffractionPattern(structure: Structure,
+    getDiffractionSpectra(structure: Structure,
                           wavelengthCode="CuKa",
                           scaled=true,
                           thetaLow=0,

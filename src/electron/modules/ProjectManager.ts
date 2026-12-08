@@ -53,7 +53,7 @@ import {StructureReader} from "../nodes/StructureReader";
 import {StructureWriter} from "../nodes/StructureWriter";
 import {Trajectories} from "../nodes/Trajectories";
 import {Viewer3D} from "../nodes/Viewer3D";
-import {DiffractionPattern} from "../nodes/DiffractionPattern";
+import {DiffractionSpectra} from "../nodes/DiffractionSpectra";
 import {StructureBackbone} from "../nodes/StructureBackbone";
 import {SliceStructure} from "../nodes/SliceStructure";
 import {FindSimilar} from "../nodes/FindSimilar";
@@ -86,9 +86,9 @@ class ProjectManager {
 		{type: "compute-symmetries",   		in: true,  out: true, graphic: "none",
 											handler: ComputeSymmetries,
 									   		idPrefix: "symmetry",  ui: "ComputeSymmetriesCtrl"},
-		{type: "diffraction-pattern",  		in: true,  out: false, graphic: "none",
-											handler: DiffractionPattern,
-									   		idPrefix: "xray",      ui: "DiffractionPatternCtrl"},
+		{type: "diffraction-spectra",  		in: true,  out: false, graphic: "none",
+											handler: DiffractionSpectra,
+									   		idPrefix: "xray",      ui: "DiffractionSpectraCtrl"},
 		{type: "draw-structure",       		in: true,  out: false, graphic: "out",
 											handler: DrawStructure,
 									   		idPrefix: "draw",      ui: "DrawStructureCtrl"},

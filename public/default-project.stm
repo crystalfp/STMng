@@ -2,7 +2,7 @@
  "graph": {
    "reader":    {"label": "Reader",                  "type": "structure-reader"},
    "symmetry":  {"label": "Symmetries",              "type": "compute-symmetries",     "in": "reader"},
-   "unit":      {"label": "Unit Cell",               "type": "draw-unit-cell",         "in": "symmetry"},
+   "unit":      {"label": "Unit cell",               "type": "draw-unit-cell",         "in": "symmetry"},
    "bonds":     {"label": "Bonds",                   "type": "compute-bonds",          "in": "unit"},
    "polyhedra": {"label": "Polyhedra",               "type": "draw-polyhedra",         "in": "bonds"},
    "slice":     {"label": "Slicer",                  "type": "slice-structure",        "in": "polyhedra"},
@@ -12,7 +12,7 @@
    "cfp":       {"label": "Fingerprints",            "type": "compute-fingerprints",   "in": "reader"},
    "sets":      {"label": "Analyze structure sets",  "type": "analyze-structure-sets", "in": "reader"},
    "matchers":  {"label": "Find similar structures", "type": "find-similar",           "in": "symmetry"},
-   "xray":      {"label": "X-Ray diffraction",       "type": "diffraction-pattern",    "in": "symmetry"},
+   "spectra":   {"label": "Diffraction spectra",     "type": "diffraction-spectra",    "in": "symmetry"},
    "shape":     {"label": "Crystal shape",           "type": "compute-crystal-shape",  "in": "bonds"},
    "trace":     {"label": "Trajectories",            "type": "draw-trajectories",      "in": "bonds"},
    "smooth":    {"label": "Interpolate volume",      "type": "interpolate-volume",     "in": "unit"},
