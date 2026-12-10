@@ -961,7 +961,9 @@ const borderColor = computed(() => ({border: `2px solid ${fgColor}`}));
          :text="errorMessage" type="error" density="compact"
          color="red" @click="errorMessage=''" />
       <v-alert v-if="successMessage !== ''" title="Success!" :text="successMessage"
-        type="success" density="compact" class="mt-4 ml-1 cursor-pointer" @click="successMessage=''"/>
+                type="success" :timeout="5000" timer="top"
+                density="compact" class="mt-4 ml-1 cursor-pointer"
+                @click="successMessage=''"/>
     </div>
 
     <div class="side-n">

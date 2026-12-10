@@ -109,6 +109,7 @@ const toggleExport = (exportKind: "all" | "min"): void => {
       :text="errorMessage" type="error" density="compact"
       color="red" @click="errorMessage=''" />
   <v-alert v-if="successMessage !== ''" title="Success!" :text="successMessage"
+      :timeout="5000" timer="top"
       type="success" density="compact" class="mt-4 ml-1 cursor-pointer"
       @click="successMessage=''"/>
   </v-container>

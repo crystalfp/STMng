@@ -79,6 +79,8 @@ const stopWatcher = watch(nodeInDb, () => {
 // Cleanup
 onUnmounted(() => stopWatcher());
 
+const tout = computed(() => (level.value === "error" ? -1 : props.timeout));
+
 </script>
 
 
@@ -88,6 +90,8 @@ onUnmounted(() => stopWatcher());
          :text
          :type="level"
          :color="alertColor"
+         :timeout="tout"
+         timer="top"
          density="compact"
          class="cursor-pointer"
          @click="closeMessage" />
