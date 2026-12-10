@@ -28,6 +28,7 @@ import {ATOMIC_SCATTERING_PARAMS} from "../pymatgen/AtomicScatteringParams";
 import {getAtomicSymbol} from "../modules/AtomData";
 import type {Structure, PositionType} from "@/types";
 import {RAD2DEG, DEG2RAD} from "../modules/Helpers";
+import {getUniqueFamilies} from "./Helpers";
 
 /** Type of the XRD calculator output */
 export interface DiffractionPatternResult {
@@ -88,14 +89,24 @@ export class XRDCalculator {
 		return Object.keys(WAVELENGTHS);
 	}
 
+    /**
+     * Convert the wavelength code into number
+     *
+     * @param code - Name of the wavelength
+     * @param manual - Wavelength value set manually
+     * @returns The numeric value of the wavelength (zero if invalid)
+     */
+    static getLambda(code: string, manual=0): number {
+
+        return code === "Manual" ? manual : WAVELENGTHS[code] ?? 0;
+	}
+
 	/**
 	 * Calculates the diffraction pattern for a structure.
 	 *
 	 * @param structure - Input structure
      * @param wavelengthCode - The symbol that identify the wavelength used.
        Defaults to "CuKa", i.e, Cu K_alpha radiation.
-	 * @param scaled - Whether to return scaled intensities. The maximum peak is set to a value of 100.
-       Defaults to true. Use false if you need the absolute values to combine XRD plots.
 	 * @param thetaLow - Low value for range of two_thetas to calculate in degrees. Defaults to 0.
 	 * @param thetaHigh - High value for range of two_thetas to calculate in degrees. Defaults to 90.
      * @param wavelengthNumeric - Optional wavelength when wavelengthCode is "Manual"
@@ -105,7 +116,6 @@ export class XRDCalculator {
 	 */
     getDiffractionSpectra(structure: Structure,
                           wavelengthCode="CuKa",
-                          scaled=true,
                           thetaLow=0,
                           thetaHigh=90,
                           wavelengthNumeric=1.5): DiffractionPatternResult {
@@ -255,8 +265,8 @@ export class XRDCalculator {
             if(scaledIntensity > SCALED_INTENSITY_TOL) {
 
                 toSort.push({twoTheta: Number.parseFloat(key),
-                             intensity: scaled ? scaledIntensity : peaks[key][0],
-                             label: XRDCalculator.getUniqueFamilies(peaks[key][1])});
+                             intensity: peaks[key][0],
+                             label: getUniqueFamilies(peaks[key][1])});
             }
         }
 
@@ -272,66 +282,4 @@ export class XRDCalculator {
 
 		return dp;
 	}
-
-    /**
-     * Verify if two hkl codes are one the permutation of the other
-     *
-     * @param hkl1 - First hkl code to compare
-     * @param hkl2 - Second hkl code to compare
-     * @returns True if one is a permutation of the other
-     */
-    private static isPermutation(hkl1: number[], hkl2: number[]): boolean {
-
-        const thkl1 = hkl1.map((nn) => Math.abs(nn)).toSorted((a, b) => (a - b));
-        const thkl2 = hkl2.map((nn) => Math.abs(nn)).toSorted((a, b) => (a - b));
-
-        const len1 = thkl1.length;
-        if(len1 !== thkl2.length) return false;
-        for(let i=0; i < len1; ++i) if(thkl1[i] !== thkl2[i]) return false;
-        return true;
-    }
-
-    /**
-     * Get unique families of Miller indices. Families must be permutations of each other
-     *
-     * @param hkls - ([h, k, l]): List of Miller indices
-     * @returns Label for the peak
-     */
-    private static getUniqueFamilies(hkls: [number[]]): string {
-
-        const unique: Record<string, {idx: number[]; val: number[][]}> = {};
-        for(const hkl of hkls) {
-
-            let found = false;
-            for(const key in unique) {
-
-                const item = unique[key];
-                if(XRDCalculator.isPermutation(hkl, item.idx)) {
-                    found = true;
-                    item.val.push(hkl);
-                }
-            }
-            if(!found) unique[hkl.join(",")] = {idx: hkl, val: [hkl]};
-        }
-
-        let out = "";
-        for(const key in unique) {
-
-            const item = unique[key];
-
-            // Find the maximum
-            item.val.sort((a, b) => {
-                const len = a.length;
-                for(let i=0; i < len; ++i) {
-
-                    if(a[i] !== b[i]) return b[i]-a[i];
-                }
-                return 0;
-            });
-
-            if(out !== "") out += "\n";
-            out += `(${item.val[0].join(", ")}): ${item.val.length}`;
-        }
-        return out;
-    }
 }

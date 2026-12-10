@@ -70,6 +70,8 @@ requestData(windowPath, (params: CtrlParams) => {
     const rangeRaw = params.range as number[] ?? [0, 90];
     range.value[0] = rangeRaw[0];
     range.value[1] = rangeRaw[1];
+    // const width = params.width as number ?? 0.1;
+    // const mult = width > 0 ? 0.9394372786996513/width : 1;
 
     points.value.length = 0;
     let len = lineX.length;
@@ -80,6 +82,9 @@ requestData(windowPath, (params: CtrlParams) => {
     peaks.value.length = 0;
     len = labelX.length;
     for(let i=0; i < len; ++i) {
+
+		// const pos = labelText[i].indexOf("\n");
+		// const label = labelText[i].slice(0, pos);
         scatter.value.push({
             x: labelX[i],
             y: labelY[i],
@@ -136,6 +141,7 @@ const curveType = computed(() => (lineSmooth.value ? "basis" : "step"));
 <template>
 <v-app :theme class="layout-app">
   <VisXYContainer :margin="{right: 20, top: 30, left: 20, bottom: 10}"
+                  :bleed="{right: 0}"
                   :xDomain="range" :yDomain="[0, 100]" :duration="0"
                   :scaleByDomain="true" class="layout-main chart-container">
     <VisLine :key="forceUpdate" :data="points" :x="xp" :y="yp" :curveType/>

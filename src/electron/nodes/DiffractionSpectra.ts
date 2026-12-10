@@ -71,6 +71,7 @@ export class DiffractionSpectra extends NodeCore {
 		{name: "init",    type: "invoke", callback: this.channelInit.bind(this)},
 		{name: "open",    type: "send",   callback: this.channelOpen.bind(this)},
 		{name: "compute", type: "send",   callback: this.channelCompute.bind(this)},
+		{name: "lambda",  type: "invoke", callback: this.channelLambda.bind(this)},
 	];
 
 	/**
@@ -93,8 +94,9 @@ export class DiffractionSpectra extends NodeCore {
 
 		// There is the structure so the XRD could be computed
 		sendToClient(this.id, "enable", {enableComputation: hasData});
-
 		if(!hasData) return;
+
+		// Now remove duplicates
 		const duplicates = markDuplicates(data.atoms, data.crystal);
 		this.structure = {
 			atoms: [],
@@ -115,13 +117,11 @@ export class DiffractionSpectra extends NodeCore {
 			this.xy = this.state.method === "xrd" ?
 							this.xrd.getDiffractionSpectra(this.structure,
 														this.state.wavelengthCode,
-														true,
 														this.state.thetaLow,
 														this.state.thetaHigh,
 														this.state.wavelengthNumeric) :
 							this.nd.getDiffractionSpectra(this.structure,
 														this.state.neutronCode,
-														true,
 														this.state.thetaLow,
 														this.state.thetaHigh,
 														this.state.neutronWavelength);
@@ -170,10 +170,10 @@ export class DiffractionSpectra extends NodeCore {
 		// Normalize the peaks
 		const len = this.xy.intensity.length;
 		const y = [...this.xy.intensity];
-		if(this.state.width > 0) {
-			const mult = 0.9394372786996513/this.state.width;
-			for(let i=0; i < len; ++i) y[i] *= mult;
-		}
+		// if(this.state.width > 0) {
+		// 	const mult = 0.9394372786996513/this.state.width;
+		// 	for(let i=0; i < len; ++i) y[i] *= mult;
+		// }
 
 		// Find scale to have them from 0 to 100
 		let maxValue = -1;
@@ -214,7 +214,8 @@ export class DiffractionSpectra extends NodeCore {
 			lineX: this.lineCoordinates.x,
 			lineY: this.lineCoordinates.y,
 			lineSmooth: this.state.width > 0,
-			range: [this.state.thetaLow, this.state.thetaHigh]
+			range: [this.state.thetaLow, this.state.thetaHigh],
+			width: this.state.width
 		};
 	}
 
@@ -324,7 +325,9 @@ export class DiffractionSpectra extends NodeCore {
 			neutronCodes: NDCalculator.getWavelengthNames(),
 			neutronCode: this.state.neutronCode,
 			neutronWavelength: this.state.neutronWavelength,
-			method: this.state.method
+			method: this.state.method,
+			xRayLambda: XRDCalculator.getLambda(this.state.wavelengthCode),
+			neutronLambda: NDCalculator.getLambda(this.state.neutronCode)
 		};
 	}
 
@@ -369,13 +372,11 @@ export class DiffractionSpectra extends NodeCore {
 				this.xy = method === "xrd" ?
 								this.xrd.getDiffractionSpectra(this.structure,
 															this.state.wavelengthCode,
-															true,
 															this.state.thetaLow,
 															this.state.thetaHigh,
 															this.state.wavelengthNumeric) :
 								this.nd.getDiffractionSpectra(this.structure,
 															this.state.neutronCode,
-															true,
 															this.state.thetaLow,
 															this.state.thetaHigh,
 															this.state.neutronWavelength);
@@ -405,13 +406,11 @@ export class DiffractionSpectra extends NodeCore {
 			this.xy = this.state.method === "xrd" ?
 							this.xrd.getDiffractionSpectra(this.structure,
 														this.state.wavelengthCode,
-														true,
 														this.state.thetaLow,
 														this.state.thetaHigh,
 														this.state.wavelengthNumeric) :
 							this.nd.getDiffractionSpectra(this.structure,
 														this.state.neutronCode,
-														true,
 														this.state.thetaLow,
 														this.state.thetaHigh,
 														this.state.neutronWavelength);
@@ -490,5 +489,24 @@ export class DiffractionSpectra extends NodeCore {
 				}
 			}
 		});
+	}
+
+	/**
+	 * Channel handler for converting wavelength code into number
+	 *
+	 * @returns Wavelength code
+	 */
+	private channelLambda(params: CtrlParams): CtrlParams {
+
+		const code = params.code as string;
+		if(!code) return {lambda: 0};
+		const method = params.method as string;
+		if(method === "xrd") return {
+			lambda: XRDCalculator.getLambda(code, this.state.wavelengthNumeric)
+		};
+		if(method === "nd") return {
+			lambda: NDCalculator.getLambda(code, this.state.neutronWavelength)
+		};
+		return {lambda: 0};
 	}
 }
