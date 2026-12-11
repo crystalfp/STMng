@@ -154,6 +154,19 @@ const updateWavelength = (title: string): void => {
             });
 };
 
+const updateManual = (): void => {
+
+    const method = state.method;
+    if(method === "xrd") {
+        if(state.xRayCode !== "Manual") return;
+        state.manualXRayWavelength = showXRayWavelength.value;
+    }
+    else if(method === "nd") {
+        if(state.neutronCode !== "Manual") return;
+        state.manualNeutronWavelength = showNeutronWavelength.value;
+    }
+};
+
 </script>
 
 
@@ -174,7 +187,7 @@ const updateWavelength = (title: string): void => {
     <v-number-input v-model="showXRayWavelength" :hide-details="true"
                   :readonly="state.xRayCode !== 'Manual'"
                   label="Numeric wavelength" :precision="6" class="mb-4"
-                  :min="0.1" :max="4" :step="0.1" />
+                  :min="0.1" :max="4" :step="0.1" @update:modelValue="updateManual" />
   </v-container>
   <v-container v-else-if="state.method === 'nd'" class="pa-0 mt-6">
     <v-select v-model="state.neutronCode" :items="neutronCodes"
@@ -183,7 +196,7 @@ const updateWavelength = (title: string): void => {
     <v-number-input v-model="showNeutronWavelength" :hide-details="true"
                   :readonly="state.neutronCode !== 'Manual'"
                   label="Numeric wavelength" :precision="5" class="mb-4"
-                  :min="0.001" :max="4" :step="0.00001" />
+                  :min="0.001" :max="4" :step="0.00001" @update:modelValue="updateManual"/>
   </v-container>
   <debounced-range-slider v-slot="{values}" v-model="theta"
                           :step="0.01" :min="0" :max="90"
