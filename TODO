@@ -22,6 +22,8 @@ To do:
   ☐ Add color legend to orthoslice and isosurfaces
   ☐ Remove `querySelector` (use ref)
   ☐ From aflow UID to the encyclopedia page (search does not work on the page)
+  ☐ Migrate Vue-flow <https://vueflow.dev/learn/troubleshooting/migrate-to-v2>
+  ☐ Optimize when to call `{XRD,ND}Calculator`
 
 Performance:
   ☐ Use web worker for heavy rendering <https://vueuse.org/core/useWebWorkerFn/> to unblock UI
@@ -36,7 +38,6 @@ Global analysis:
 ToDo eventually:
   ☐ Commits for a new release version should follow <https://www.conventionalcommits.org/en/v1.0.0/>
   ☐ Use `changelogen`
-  ☐ Check <https://github.com/vladimiry/electron-rpc-api> to encapsulate IPC
   ☐ Is there any way to avoid callbacks for repetitive call?
   ☐ Add more `log.info()` or `log.debug()` messages
   ☐ Check the order of entries in objects
@@ -62,6 +63,7 @@ Nice to have/Future:
   ☐ Labels using MSDF <https://github.com/leochocolat/three-msdf-text-utils>
   ☐ Add other colormaps <https://github.com/bpostlethwaite/colormap>
   ☐ Labels using TextGeometry <https://threejs.org/docs/?q=textgeo#TextGeometry> (extruded in 3D?)
+  ☐ Check <https://github.com/vladimiry/electron-rpc-api> to encapsulate IPC
 
 Reference:
   ☐ Review number formatting <https://www.30secondsofcode.org/js/s/number-formatting/>
