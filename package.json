@@ -90,7 +90,6 @@
     "eslint-plugin-tsdoc": "^0.5.4",
     "eslint-plugin-unicorn": "^80.0.0",
     "eslint-plugin-vue": "^10.13.0",
-    "fallow": "^3.56.0",
     "golar": "^0.1.11",
     "node-addon-api": "^8.9.2",
     "node-gyp": "^13.2.0",
