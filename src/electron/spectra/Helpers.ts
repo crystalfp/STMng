@@ -79,12 +79,9 @@ export const getUniqueFamilies = (hkls: number[][]): string => {
 		});
 
 		if(out !== "") out += "\n";
-		if(item.val.length > 1) {
-			out += `(${item.val[0].join(", ")}): ${item.val.length}`;
-		}
-		else {
-			out += `(${item.val[0].join(", ")})`;
-		}
+		out += (item.val.length > 1) ?
+							`(${item.val[0].join(", ")}): ${item.val.length}` :
+							`(${item.val[0].join(", ")})`;
 	}
 	return out;
 };

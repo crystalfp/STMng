@@ -26,22 +26,10 @@ import {Lattice} from "../pymatgen/Lattice2";
 import {ReciprocalLattice, type ReciprocalPoint} from "../pymatgen/ReciprocalLattice";
 import {ATOMIC_SCATTERING_PARAMS} from "../pymatgen/AtomicScatteringParams";
 import {getAtomicSymbol} from "../modules/AtomData";
-import type {Structure, PositionType} from "@/types";
 import {RAD2DEG, DEG2RAD} from "../modules/Helpers";
 import {getUniqueFamilies} from "./Helpers";
-
-/** Type of the XRD calculator output */
-export interface DiffractionPatternResult {
-
-    /** Peak position */
-	twoTheta: number[];
-
-    /** Peak intensity */
-	intensity: number[];
-
-    /** Label with hkl values and related multiplicity */
-    label: string[];
-}
+import type {DiffractionSpectraResult} from "./types";
+import type {Structure, PositionType} from "@/types";
 
 /** XRD wavelengths in angstroms */
 const WAVELENGTHS: Record<string, number> = {
@@ -118,7 +106,7 @@ export class XRDCalculator {
                           wavelengthCode="CuKa",
                           thetaLow=0,
                           thetaHigh=90,
-                          wavelengthNumeric=1.5): DiffractionPatternResult {
+                          wavelengthNumeric=1.5): DiffractionSpectraResult {
 
         // Convert the wavelength symbol to the numeric wavelength
         this.wavelength = wavelengthCode === "Manual" ?
@@ -273,7 +261,7 @@ export class XRDCalculator {
         // Sort peaks in ascending order
         toSort.sort((a, b) => a.twoTheta - b.twoTheta);
 
-        const dp: DiffractionPatternResult = {twoTheta: [], intensity: [], label: []};
+        const dp: DiffractionSpectraResult = {twoTheta: [], intensity: [], label: []};
         for(const entry of toSort) {
             dp.twoTheta.push(entry.twoTheta);
             dp.intensity.push(entry.intensity);

@@ -40,7 +40,7 @@ import {getAtomicSymbol} from "../modules/AtomData";
 import {getUniqueFamilies} from "./Helpers";
 
 /** Neutron wavelengths in angstroms */
-export const WAVELENGTHS: Record<string, number> = {
+const WAVELENGTHS: Record<string, number> = {
     Thermal: 0.15400,
     Cold:    0.47500,
     Hot:     0.08700,
