@@ -152,7 +152,7 @@ export const createMainWindow = (width: number, height: number, isDevelopment: b
  *
  * @param params - Params for the created window
  */
-const createSecondaryWindow = (params: WindowsParams): void => {
+const createSecondaryWindow = (params: WindowsParams): BrowserWindow | undefined => {
 
     // If already created do nothing
     if(openedWindows.has(params.routerPath)) return;
@@ -201,6 +201,8 @@ const createSecondaryWindow = (params: WindowsParams): void => {
             openedWindows.delete(params.routerPath);
         });
     });
+
+    return secondaryWin;
 };
 
 // Temporary store the initial data for the new secondary window created
@@ -211,15 +213,16 @@ let paramsData: CtrlParams = {};
  *
  * @param params - Params for the created window
  */
-export const createOrUpdateSecondaryWindow = (params: WindowsParams): void => {
+export const createOrUpdateSecondaryWindow = (params: WindowsParams): BrowserWindow | undefined => {
 
     const isOpen = params.alreadyOpen ?? openedWindows.has(params.routerPath);
     const channel = params.routerPath.slice(1);
 
+    let win;
     if(isOpen) {
         if(params.data) {
 
-            const win = openedWindows.get(params.routerPath);
+            win = openedWindows.get(params.routerPath);
             if(win) win.webContents.send(`SYSTEM:DATA:${channel}`, params.data);
         }
     }
@@ -231,8 +234,10 @@ export const createOrUpdateSecondaryWindow = (params: WindowsParams): void => {
                                 (): CtrlParams => paramsData);
         }
 
-        createSecondaryWindow(params);
+        win = createSecondaryWindow(params);
     }
+
+    return win;
 };
 
 /**

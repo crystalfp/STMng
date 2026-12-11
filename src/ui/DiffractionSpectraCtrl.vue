@@ -209,7 +209,7 @@ const updateManual = (): void => {
     <v-label :text="`Peak width (${value.toFixed(2)})`" class="no-select" />
   </debounced-slider>
   <debounced-slider v-slot="{value}" v-model="state.threshold"
-                    :min="0" :max="10" :step="1" class="ml-2 mb-6">
+                    :min="0.1" :max="10" :step="0.1" class="ml-2 mb-6">
     <v-label :text="`Peak threshold (${value.toFixed(0)}%)`" class="no-select" />
   </debounced-slider>
   <throttled-button label="Reset parameters"

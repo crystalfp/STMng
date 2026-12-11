@@ -61,7 +61,7 @@ const stopWatcher1 = watch(value, () => {
         limitsToDebounce.value[0] = props.min;
         limitsToDebounce.value[1] = props.max;
     }
-});
+}, {deep: true});
 
 let debouncingTimeoutId: NodeJS.Timeout;
 const stopWatcher2 = watch(limitsToDebounce, () => {

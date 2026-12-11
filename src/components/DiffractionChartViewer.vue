@@ -87,12 +87,12 @@ requestData(windowPath, (params: CtrlParams) => {
 		// const label = labelText[i].slice(0, pos);
         scatter.value.push({
             x: labelX[i],
-            y: labelY[i],
+            y: labelY[i], // /mult,
             label: labelText[i]
         });
         peaks.value.push({
             x: labelX[i],
-            y: labelY[i],
+            y: labelY[i], // /mult,
             label: `[${labelX[i].toFixed(2)}, ${labelY[i].toFixed(2)}]`
         });
     }

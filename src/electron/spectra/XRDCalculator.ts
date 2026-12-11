@@ -1,5 +1,5 @@
 /**
- * Computes the X-Ray diffraction pattern of a crystal structure.
+ * Computes the X-Ray diffraction spectra of a crystal structure.
  *
  * @packageDocumentation
  *
@@ -246,7 +246,7 @@ export class XRDCalculator {
 
         const toSort: {twoTheta: number; intensity: number; label: string}[] = [];
         // Changed from const SCALED_INTENSITY_TOL = 0.001; to reduce the chart noise
-        const SCALED_INTENSITY_TOL = 1;
+        const SCALED_INTENSITY_TOL = 0.1;
         for(const key of keys) {
 
             const scaledIntensity = peaks[key][0] / maxIntensity * 100;

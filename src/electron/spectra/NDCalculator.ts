@@ -199,7 +199,7 @@ export class NDCalculator {
 		const peaks = new Map<number, Peak>();
 		const twoThetas: number[] = [];
 		const TWO_THETA_TOL = 1e-5;
-        const SCALED_INTENSITY_TOL = 1e-3;
+        const SCALED_INTENSITY_TOL = 0.1;
 
 		for(const {coord, dist: gHkl} of sorted) {
 

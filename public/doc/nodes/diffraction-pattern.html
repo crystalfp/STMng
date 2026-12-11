@@ -13,30 +13,34 @@
   <link rel="stylesheet" href="../style.css" type="text/css">
   <link rel="icon" href="../favicon.ico" type="image/x-icon" />
 
-  <title>STMng — X-Ray diffraction</title>
+  <title>STMng — Diffraction spectra</title>
 </head>
 
 <body>
-<h1 class="title">X-Ray diffraction</h1>
-<h1 class="subh1">Compute and display the X-Ray diffraction spectra</h1>
+<h1 class="title">Diffraction spectra</h1>
+<h1 class="subh1">Compute and display the X-Ray and Neutron diffraction spectra</h1>
 
 <div class="description">
-<p>Compute and display the X-Ray diffraction spectra for the current structure. The code is ported from the one in the <code>Pymatgen</code> Python library.</p>
-<p>From the atomic positions, STMng solves Braggs Law to identify peak positions and diffraction angle. Peak intensities are obtained from the structure factor. Combining the Miller indices, the angle of diffraction and structure factor, it plots the powder diffraction pattern.</p>
+<p>Compute and display the X-Ray or Neutron powder diffraction spectra for the current structure. The code is ported from the one in the <code>Pymatgen</code> Python library. See the <a href="https://pymatgen.org/pymatgen.analysis.diffraction.html#pymatgen.analysis.diffraction.xrd.XRDCalculator">XRDCalculator</a> documentation for an in-depth explanation of the X-Ray spectra computation and <a href="https://pymatgen.org/pymatgen.analysis.diffraction.html#pymatgen.analysis.diffraction.neutron.NDCalculator">NDCalculator</a> for the Neutron one.</p>
 <p>The spectra maximum peak intensity is normalized to 100.</p>
 </div>
 
 <h2>Controls</h2>
 <table class="params">
 <tr>
-	<td class="c1">Wavelength</td>
+	<td class="c1">Diffraction method</td>
+	<td class="c2">radio button</td>
+	<td class="c3">Selects between X-Ray and Neutron diffraction.</td>
+</tr>
+<tr>
+	<td class="c1">Wavelength / Neutron</td>
 	<td class="c2">list</td>
-	<td class="c3">Select the type of X-Ray source used to obtain the spectra. If the last entry of the list (“Manual”) is selected, then a numeric field opens to manually enter the wavelength.</td>
+	<td class="c3">Select the type of X-Ray source or Neutron energy used to obtain the spectra. If the last entry of the list (“Manual”) is selected, then use the numerical field below to manually enter the wavelength.</td>
 </tr>
 <tr>
 	<td class="c1">Numeric wavelength</td>
 	<td class="c2">numeric field</td>
-	<td class="c3">Manually enter the X-Ray source wavelength used to obtain the spectra. It appears only if the last entry of the list of wavelength codes (“Manual”) is selected.</td>
+	<td class="c3">Show the wavelength for the type of source selected (readonly). If the source is “Manual”  enter here the X-Ray or Neutron wavelength used to obtain the spectra.</td>
 </tr>
 <tr>
 	<td class="c1">Two theta range</td>
@@ -54,15 +58,20 @@
 	<td class="c3">Computed peaks with normalized intensities below this threshold are ignored.</td>
 </tr>
 <tr>
+	<td class="c1">Reset parameters</td>
+	<td class="c2">button</td>
+	<td class="c3">Reset the above parameters to their default values.</td>
+</tr>
+<tr>
 	<td class="c1">Open chart</td>
 	<td class="c2">button</td>
-	<td class="c3">Open a window showing the <a href="../secondary/chart.html">diffraction spectra</a> and the <i>hkl</i> plus multiplicity peak values. The button is disabled if no structure has been loaded or if the structure has no unit cell.</td>
+	<td class="c3">Open a window showing the <a href="../secondary/chart.html">diffraction spectra</a> and, optionally, the <i>hkl</i> plus multiplicity or coordinates of the peak values. The button is disabled if no structure has been loaded or if the structure has no unit cell.</td>
 </tr>
 </table>
 
 <h2>Credits</h2>
 <p>The code has been ported from the <a href="https://pymatgen.org/">Pymatgen</a> Python library
-<a href="https://pymatgen.org/pymatgen.analysis.diffraction.html#pymatgen-analysis-diffraction-xrd-module">XRD pattern calculator</a>.</p>
+<a href="https://pymatgen.org/pymatgen.analysis.diffraction.html#pymatgen-analysis-diffraction-xrd-module">XRD pattern calculator</a> (for X-Ray) and <a href="https://pymatgen.org/pymatgen.analysis.diffraction.html#pymatgen.analysis.diffraction.neutron.NDCalculator">NDCalculator</a> (for Neutron diffraction).</p>
 
 <p class="back-btn"><a href="../index.html" title="Return to STMng documentation" class="back">Back to index</a></p>
 </body>

@@ -22,7 +22,7 @@
  * You should have received a copy of the GNU General Public License
  * along with STMng. If not, see https://gnu.org/licenses/ .
  */
-import {ipcMain, dialog} from "electron";
+import {ipcMain, dialog, type BrowserWindow} from "electron";
 import {writeFileSync} from "node:fs";
 import {NodeCore} from "../modules/NodeCore";
 import {XRDCalculator} from "../spectra/XRDCalculator";
@@ -43,6 +43,10 @@ interface LineCoordinates {
 	y: number[];
 }
 
+// Maximum theta range
+const THETA_MIN = 0;
+const THETA_MAX = 90;
+
 export class DiffractionSpectra extends NodeCore {
 
 	private structure: Structure | undefined;
@@ -52,6 +56,7 @@ export class DiffractionSpectra extends NodeCore {
 	private channelSavePointsOpened = false;
 	private channelSavePeaksOpened = false;
 	private lineCoordinates: LineCoordinates = {x: [], y: []};
+	private win: BrowserWindow | undefined;
 
 	// Mirror of the UI reactive state
 	private readonly state = {
@@ -117,13 +122,13 @@ export class DiffractionSpectra extends NodeCore {
 			this.xy = this.state.method === "xrd" ?
 							this.xrd.getDiffractionSpectra(this.structure,
 														this.state.wavelengthCode,
-														this.state.thetaLow,
-														this.state.thetaHigh,
+														THETA_MIN,
+														THETA_MAX,
 														this.state.wavelengthNumeric) :
 							this.nd.getDiffractionSpectra(this.structure,
 														this.state.neutronCode,
-														this.state.thetaLow,
-														this.state.thetaHigh,
+														THETA_MIN,
+														THETA_MAX,
 														this.state.neutronWavelength);
 		}
 		catch(error: unknown) {
@@ -182,11 +187,16 @@ export class DiffractionSpectra extends NodeCore {
 		}
 		const scale = 100/maxValue;
 
+		// X axis limits
+		const min = this.state.thetaLow;
+		const max = this.state.thetaHigh;
+
 		// Scale intensities to 100 and remove peaks below threshold
 		const xCleaned: number[] = [];
 		const yCleaned: number[] = [];
 		const labelCleaned: string[] = [];
 		for(let i=0; i < len; ++i) {
+			if(this.xy.twoTheta[i] < min || this.xy.twoTheta[i] > max) continue;
 			const yy = y[i]*scale;
 			if(yy >= this.state.threshold) {
 				xCleaned.push(this.xy.twoTheta[i]);
@@ -199,13 +209,13 @@ export class DiffractionSpectra extends NodeCore {
 		this.lineCoordinates = this.state.width > 0 ?
 									DiffractionSpectra.smoothPeaks(xCleaned,
 													 yCleaned,
-													 this.state.thetaLow,
-													 this.state.thetaHigh,
+													 min,
+													 max,
 													 this.state.width) :
 									DiffractionSpectra.hardPeaks(xCleaned,
-												   yCleaned,
-												   this.state.thetaLow,
-												   this.state.thetaHigh);
+												     yCleaned,
+												     min,
+												     max);
 
 		return {
 			labelX: xCleaned,
@@ -259,12 +269,12 @@ export class DiffractionSpectra extends NodeCore {
 			}
 		}
 
-		let maxIntensity = 0;
-		for(let j=0; j < nPoints; ++j) {
-			if(yComputed[j] > maxIntensity) maxIntensity = yComputed[j];
-		}
-		const scale = 100/maxIntensity;
-		for(let j=0; j < nPoints; ++j) yComputed[j] *= scale;
+		// let maxIntensity = 0;
+		// for(let j=0; j < nPoints; ++j) {
+		// 	if(yComputed[j] > maxIntensity) maxIntensity = yComputed[j];
+		// }
+		// const scale = 100/maxIntensity;
+		// for(let j=0; j < nPoints; ++j) yComputed[j] *= scale;
 
 		const xOut: number[] = [];
 		const yOut: number[] = [];
@@ -372,13 +382,13 @@ export class DiffractionSpectra extends NodeCore {
 				this.xy = method === "xrd" ?
 								this.xrd.getDiffractionSpectra(this.structure,
 															this.state.wavelengthCode,
-															this.state.thetaLow,
-															this.state.thetaHigh,
+															THETA_MIN,
+															THETA_MAX,
 															this.state.wavelengthNumeric) :
 								this.nd.getDiffractionSpectra(this.structure,
 															this.state.neutronCode,
-															this.state.thetaLow,
-															this.state.thetaHigh,
+															THETA_MIN,
+															THETA_MAX,
 															this.state.neutronWavelength);
 			}
 			catch(error: unknown) {
@@ -392,6 +402,7 @@ export class DiffractionSpectra extends NodeCore {
 
 		// Update window
 		sendToSecondaryWindow("/chart", dataToSend);
+		this.win?.setTitle(`${this.state.method === "xrd" ? "X-Ray" : "Neutron"} diffraction spectra`);
 	}
 
 	/**
@@ -406,13 +417,13 @@ export class DiffractionSpectra extends NodeCore {
 			this.xy = this.state.method === "xrd" ?
 							this.xrd.getDiffractionSpectra(this.structure,
 														this.state.wavelengthCode,
-														this.state.thetaLow,
-														this.state.thetaHigh,
+														THETA_MIN,
+														THETA_MAX,
 														this.state.wavelengthNumeric) :
 							this.nd.getDiffractionSpectra(this.structure,
 														this.state.neutronCode,
-														this.state.thetaLow,
-														this.state.thetaHigh,
+														THETA_MIN,
+														THETA_MAX,
 														this.state.neutronWavelength);
 		}
 		catch(error: unknown) {
@@ -424,7 +435,7 @@ export class DiffractionSpectra extends NodeCore {
 		const dataToSend = this.createDataForChart();
 
 		// if already open, update chart, otherwise create the window
-		createOrUpdateSecondaryWindow({
+		this.win = createOrUpdateSecondaryWindow({
 			routerPath: "/chart",
 			width: 1150,
 			height: 800,
