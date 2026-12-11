@@ -155,7 +155,7 @@ export const createMainWindow = (width: number, height: number, isDevelopment: b
 const createSecondaryWindow = (params: WindowsParams): BrowserWindow | undefined => {
 
     // If already created do nothing
-    if(openedWindows.has(params.routerPath)) return;
+    if(openedWindows.has(params.routerPath)) return undefined;
 
     // Create the window and remove the system menu
     const secondaryWin = new BrowserWindow({
@@ -176,7 +176,7 @@ const createSecondaryWindow = (params: WindowsParams): BrowserWindow | undefined
     });
     if(!secondaryWin) {
         sendAlertToClient("Cannot create secondary window");
-        return;
+        return undefined;
     }
     secondaryWin.removeMenu();
 
