@@ -357,9 +357,6 @@ export class DiffractionSpectra extends NodeCore {
 
 		const recompute = this.state.wavelengthCode !== wavelengthCode ||
 						  this.state.wavelengthNumeric !== wavelengthNumeric ||
-						  this.state.thetaLow !== thetaLow ||
-						  this.state.thetaHigh !== thetaHigh ||
-						  this.state.threshold !== threshold ||
 						  this.state.neutronCode !== neutronCode ||
 						  this.state.neutronWavelength !== neutronWavelength ||
 						  this.state.method !== method;
