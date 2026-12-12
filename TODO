@@ -20,10 +20,10 @@ To do:
   ☐ Add synchronization between documentation and site
   ☐ Check user interface against <https://interfaces.dev/cheat-sheet>
   ☐ Add color legend to orthoslice and isosurfaces
-  ☐ Remove `querySelector` (use ref)
+  ✔ Remove `querySelector` (use ref) @done(2026-12-12 06:29)
   ☐ From aflow UID to the encyclopedia page (search does not work on the page)
   ☐ Migrate Vue-flow <https://vueflow.dev/learn/troubleshooting/migrate-to-v2>
-  ☐ Optimize when to call `{XRD,ND}Calculator`
+  ✔ Optimize when to call `{XRD,ND}Calculator` @done(2026-12-11 19:29)
 
 Performance:
   ☐ Use web worker for heavy rendering <https://vueuse.org/core/useWebWorkerFn/> to unblock UI
