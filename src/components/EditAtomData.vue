@@ -22,7 +22,8 @@
  * You should have received a copy of the GNU General Public License
  * along with STMng. If not, see https://gnu.org/licenses/ .
  */
-import {ref, computed, reactive, watch, onUnmounted, toRaw, onMounted} from "vue";
+import {ref, computed, reactive, watch, onUnmounted, toRaw,
+        onMounted, useTemplateRef} from "vue";
 import {askNode, sendToNode} from "@/services/RoutesClient";
 import {showNodeAlert} from "@/services/AlertMessage";
 import type {AtomInfo} from "@/electron/modules/AtomData";
@@ -69,7 +70,7 @@ const closeDialog = (): void => {
 };
 
 /**
- * Save modifications into an user data set
+ * Save modifications to a user data set
  */
 const saveDialog = (): void => {
     usingDefault.value = false;
@@ -127,18 +128,13 @@ const currentAtom = reactive({
     rVdW: 1.2,
     bondStrength: 0.2
 });
-const stopWatcher = watch(currentAtom, () => {
+watch(currentAtom, () => {
 
     const entry = atomData[currentIdx.value];
     entry.color = currentAtom.color;
     entry.rCov = currentAtom.rCov;
     entry.rVdW = currentAtom.rVdW;
     entry.bondStrength = currentAtom.bondStrength;
-});
-
-// Cleanup
-onUnmounted(() => {
-    stopWatcher();
 });
 
 /**
@@ -310,13 +306,15 @@ const captureHelp = (event: KeyboardEvent): void => {
 };
 
 onMounted(() => {
-    const d = document.querySelector<HTMLDialogElement>(".capture");
-    if(d) d.addEventListener("keydown", captureHelp);
+
+    const editDialog = useTemplateRef<HTMLDialogElement>("capture");
+    if(editDialog.value) editDialog.value.addEventListener("keydown", captureHelp);
 });
 
 onUnmounted(() => {
-    const d = document.querySelector<HTMLDialogElement>(".capture");
-    if(d) d.removeEventListener("keydown", captureHelp);
+
+    const editDialog = useTemplateRef<HTMLDialogElement>("capture");
+    if(editDialog.value) editDialog.value.removeEventListener("keydown", captureHelp);
 });
 
 /**
@@ -334,10 +332,10 @@ const sphere = (color: string, rCov: number): Record<string, string> => {
     const opx = d < 41 ? "5px" : "7px";
 
     return {
-      backgroundColor: color,
-      width: dpx,
-      height: dpx,
-      boxShadow: `${opx} ${opx} 15px black, inset -${opx} -${opx} 10px #030303B0`
+        backgroundColor: color,
+        width: dpx,
+        height: dpx,
+        boxShadow: `${opx} ${opx} 15px black, inset -${opx} -${opx} 10px #030303B0`
     };
 };
 
@@ -384,7 +382,7 @@ const exportData = (): void => {
 
 
 <template>
-<v-dialog v-model="isOpen" width="1200px" persistent class="capture">
+<v-dialog ref="capture" v-model="isOpen" width="1200px" persistent>
   <v-card title="Edit atom data" :subtitle="currentSet">
     <v-card-text class="atom-data-container">
       <div class="ls">

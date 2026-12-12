@@ -22,7 +22,7 @@
  * You should have received a copy of the GNU General Public License
  * along with STMng. If not, see https://gnu.org/licenses/ .
  */
-import {computed, onBeforeUnmount, onMounted, onUnmounted, reactive, ref, watch} from "vue";
+import {computed, onBeforeUnmount, onMounted, reactive, ref, watch} from "vue";
 import log from "electron-log";
 import {Lut} from "three/addons/math/Lut.js";
 import {handleSpecialKeys} from "@/services/HandleSpecialKeys";
@@ -499,7 +499,7 @@ const pointClicked = (event: MouseEvent): void => {
 };
 
 // Redraw canvas if parameters change (or theme changes)
-const stopWatcher1 = watch([
+watch([
     pointRadius, scatterplotType, selectedPoints, textShow,
     x, y, width, height, showSelectionRectangle, theme
 ], drawPoints, {deep: true});
@@ -539,18 +539,12 @@ onBeforeUnmount(() => {
 });
 
 // Request the data for a given plot
-const stopWatcher2 = watch(scatterplotType, () => {
+watch(scatterplotType, () => {
 
     textShow.value = false;
     sendToNode("SYSTEM", "selected-plot", {
         plotType: scatterplotType.value,
     });
-});
-
-// Cleanup
-onUnmounted(() => {
-    stopWatcher1();
-    stopWatcher2();
 });
 
 const countPerGroup = reactive(new Map<number, number>());

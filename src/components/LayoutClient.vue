@@ -24,7 +24,8 @@
  * along with STMng. If not, see https://gnu.org/licenses/ .
  */
 
-import {ref, shallowRef, defineAsyncComponent, nextTick, computed} from "vue";
+import {ref, shallowRef, defineAsyncComponent, nextTick,
+        computed, useTemplateRef} from "vue";
 import {sm} from "@/services/SceneManager";
 import {isLoaded, handleFullscreen, receiveRefreshMenu,
         setProjectPathInTitle, receiveMenuSelection,
@@ -146,8 +147,8 @@ handleExitConfirmation(() => {
     showExitConfirm.value = true;
 
     // Workaround to focus the button "Dismiss" on Linux
-    const dom = document.querySelector<HTMLElement>(".px-4");
-    if(dom) void nextTick(() => {dom.focus();});
+    const dom = useTemplateRef<HTMLElement>("dismiss");
+    if(dom.value) void nextTick(() => {dom.value!.focus();});
 });
 const confirmedExit = (): void => {
     showExitConfirm.value = false;
@@ -177,7 +178,7 @@ const gutter = computed(() => (theme.value === "light" ? "#b0b0b0" : "#3e3e3e"))
   <v-card title="Confirm exit" text="Do you want to exit the application?"
           class="mx-auto no-select" elevation="16" max-width="500">
   <v-card-actions>
-      <v-btn v-focus class="px-4" @click="showExitConfirm=false">Dismiss</v-btn>
+      <v-btn ref="dismiss" v-focus @click="showExitConfirm=false">Dismiss</v-btn>
       <v-btn @click="confirmedExit">Exit application</v-btn>
     </v-card-actions>
   </v-card>
