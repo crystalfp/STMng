@@ -343,6 +343,7 @@ export class AnalyzeStructureSets extends NodeCore {
 			entry.parts = [...parts];
 			entry.key = parts.join("-");
 
+			// eslint-disable-next-line unicorn/no-magic-escape-sequences
 			const key = parts.join("\u{2009}:\u{2009}");
 			if(summary.has(key)) {
 				summary.get(key)!.count++;
@@ -1024,6 +1025,7 @@ export class AnalyzeStructureSets extends NodeCore {
 		// For each selected composition
 		for(const composition of compositions) {
 
+			// eslint-disable-next-line unicorn/no-magic-escape-sequences
 			const key = composition.replaceAll("\u{2009}:\u{2009}", "-");
 			const indices = this.accumulator.getIndicesForKey(key);
 
@@ -1045,7 +1047,7 @@ export class AnalyzeStructureSets extends NodeCore {
 
 				const count  = entry.enabled? 1 : 0;
 				resultsKeys.push(composition);
-				resultsValid.push(count.toString());
+				resultsValid.push(String(count));
 				summary[0] += count;
 				summary[1] += count;
 				continue;
@@ -1062,7 +1064,7 @@ export class AnalyzeStructureSets extends NodeCore {
 			// If one or zero enabled
 			if(countEnabled < 2) {
 				resultsKeys.push(composition);
-				resultsValid.push(countEnabled.toString());
+				resultsValid.push(String(countEnabled));
 				summary[0] += countEnabled;
 				summary[1] += countEnabled;
 				continue;

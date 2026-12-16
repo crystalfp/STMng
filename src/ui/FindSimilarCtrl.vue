@@ -139,6 +139,7 @@ receiveFromNode(id, "load-info", (params) => {
  *
  * @param show - Status of the "show info" toggle
  */
+// eslint-disable-next-line unicorn/no-null
 const showDetailsChanged = (show: boolean | null): void => {
 
     formula.value = "";

@@ -538,7 +538,7 @@ export class DrawStructureRenderer {
 					labelText = atom.label;
 					break;
 				case "index":
-					labelText = idx.toString();
+					labelText = String(idx);
 					break;
 				default:
 					labelText = "?";

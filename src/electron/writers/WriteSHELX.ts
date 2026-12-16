@@ -97,7 +97,7 @@ export class WriterSHELX implements WriterImplementation {
 			for(const atom of reduced.atoms) {
 				const pos = atomIndices.get(atom.atomZ)!;
 				const fc = atom.frac;
-				writeSync(fd, `${atom.symbol.padEnd(4)} ${pos.toString().padEnd(4)} ` +
+				writeSync(fd, `${atom.symbol.padEnd(4)} ${String(pos).padEnd(4)} ` +
 							  `${format(fc[0])} ${format(fc[1])} ` +
 							  `${format(fc[2])}   11.00000   0\n`);
 			}

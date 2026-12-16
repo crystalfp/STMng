@@ -282,6 +282,7 @@ const centerView = (): void => {
  *
  * @param visible - Toggle position
  */
+// eslint-disable-next-line unicorn/no-null
 const updateVisibility = (visible: boolean | null): void => {
 
     basisVectorGroup.visible = visible ?? false;

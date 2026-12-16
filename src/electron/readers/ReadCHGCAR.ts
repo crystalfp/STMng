@@ -219,7 +219,7 @@ export class ReaderCHGCAR implements ReaderImplementation {
 					const atomZ = atomsZ[currentIdx];
 					const atom: Atom = {
 						atomZ,
-						label: "Atom" + currentIdx.toString(),
+						label: "Atom" + String(currentIdx),
 						chain: "",
 						position
 					};

@@ -105,7 +105,7 @@ export class WriterPDB implements WriterImplementation {
                     const {symbol, label, chain, cart} = reduced.atoms[i];
                     const labelShort = label.length > 4 ? label.slice(-4) : label.padStart(4, " ");
                     const chainId = chain === "" ? "A" : chain;
-                    writeSync(fd, "ATOM  " + i.toString().padStart(5, " ") + " " +
+                    writeSync(fd, "ATOM  " + String(i).padStart(5, " ") + " " +
                         labelShort + " ".repeat(5) +
                         chainId + "   1    " +
                         cart[0].toFixed(3).padStart(8, " ") +
@@ -151,30 +151,30 @@ export class WriterPDB implements WriterImplementation {
                     const nhb = ihb[i].length;
 
                     if(nb > 0 || nhb > 0) {
-                        writeSync(fd, `CONECT${i.toString().padStart(5, " ")}`);
-                        writeSync(fd, nb > 0 ? ib[i][0].toString().padStart(5, " ") : " ".repeat(6));
-                        writeSync(fd, nb > 1 ? ib[i][1].toString().padStart(5, " ") : " ".repeat(6));
-                        writeSync(fd, nb > 2 ? ib[i][2].toString().padStart(5, " ") : " ".repeat(6));
-                        writeSync(fd, nb > 3 ? ib[i][3].toString().padStart(5, " ") : " ".repeat(6));
-                        if(nhb > 0) writeSync(fd, ihb[i][0].toString().padStart(5, " "));
-                        if(nhb > 1) writeSync(fd, ihb[i][1].toString().padStart(5, " "));
+                        writeSync(fd, `CONECT${String(i).padStart(5, " ")}`);
+                        writeSync(fd, nb > 0 ? String(ib[i][0]).padStart(5, " ") : " ".repeat(6));
+                        writeSync(fd, nb > 1 ? String(ib[i][1]).padStart(5, " ") : " ".repeat(6));
+                        writeSync(fd, nb > 2 ? String(ib[i][2]).padStart(5, " ") : " ".repeat(6));
+                        writeSync(fd, nb > 3 ? String(ib[i][3]).padStart(5, " ") : " ".repeat(6));
+                        if(nhb > 0) writeSync(fd, String(ihb[i][0]).padStart(5, " "));
+                        if(nhb > 1) writeSync(fd, String(ihb[i][1]).padStart(5, " "));
                         writeSync(fd, "\n");
                     }
                     if(nb > 4 || nhb > 2) {
-                        writeSync(fd, `CONECT${i.toString().padStart(5, " ")}`);
-                        writeSync(fd, nb > 4 ? ib[i][4].toString().padStart(5, " ") : " ".repeat(6));
-                        writeSync(fd, nb > 5 ? ib[i][5].toString().padStart(5, " ") : " ".repeat(6));
-                        writeSync(fd, nb > 6 ? ib[i][6].toString().padStart(5, " ") : " ".repeat(6));
-                        writeSync(fd, nb > 7 ? ib[i][7].toString().padStart(5, " ") : " ".repeat(6));
-                        if(nhb > 2) writeSync(fd, ihb[i][2].toString().padStart(5, " "));
-                        if(nhb > 3) writeSync(fd, ihb[i][3].toString().padStart(5, " "));
+                        writeSync(fd, `CONECT${String(i).padStart(5, " ")}`);
+                        writeSync(fd, nb > 4 ? String(ib[i][4]).padStart(5, " ") : " ".repeat(6));
+                        writeSync(fd, nb > 5 ? String(ib[i][5]).padStart(5, " ") : " ".repeat(6));
+                        writeSync(fd, nb > 6 ? String(ib[i][6]).padStart(5, " ") : " ".repeat(6));
+                        writeSync(fd, nb > 7 ? String(ib[i][7]).padStart(5, " ") : " ".repeat(6));
+                        if(nhb > 2) writeSync(fd, String(ihb[i][2]).padStart(5, " "));
+                        if(nhb > 3) writeSync(fd, String(ihb[i][3]).padStart(5, " "));
                         writeSync(fd, "\n");
                     }
 
                     if(nhb > 4) {
-                        writeSync(fd, `CONECT${i.toString().padStart(5, " ")}` + " ".repeat(20));
-                        if(nhb > 4) writeSync(fd, ihb[i][4].toString().padStart(5, " "));
-                        if(nhb > 5) writeSync(fd, ihb[i][5].toString().padStart(5, " "));
+                        writeSync(fd, `CONECT${String(i).padStart(5, " ")}` + " ".repeat(20));
+                        if(nhb > 4) writeSync(fd, String(ihb[i][4]).padStart(5, " "));
+                        if(nhb > 5) writeSync(fd, String(ihb[i][5]).padStart(5, " "));
                         writeSync(fd, "\n");
                     }
                 }

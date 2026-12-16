@@ -209,10 +209,10 @@ receiveFromNode(id, "cell-parameters", (params: CtrlParams) => {
 
 const inputValue = computed(() => {
     if(displayMode.value === "international" && intlSymbolIn.value !== "") return intlSymbolIn.value;
-    return displayMode.value === "table" && sgNumberIn.value !== 0 ? sgNumberIn.value.toString() : inputSpaceGroup.value;
+    return displayMode.value === "table" && sgNumberIn.value !== 0 ? String(sgNumberIn.value) : inputSpaceGroup.value;
 });
 const finalValue = computed(() => {
-    if(displayMode.value === "table" && sgNumberOut.value !== 0) return sgNumberOut.value.toString();
+    if(displayMode.value === "table" && sgNumberOut.value !== 0) return String(sgNumberOut.value);
     return displayMode.value === "symmop" ? computedSpaceGroup.value : intlSymbol.value;
 });
 

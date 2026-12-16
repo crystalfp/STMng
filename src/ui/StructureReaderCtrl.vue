@@ -675,6 +675,7 @@ const resetRange = (): void => {
  *
  * @param idx - Index of the selected structure to display
  */
+// eslint-disable-next-line unicorn/no-null
 const startPrototypeQuery = (idx: number | null): void => {
 
     if(idx === null) return;
@@ -705,6 +706,7 @@ const startPrototypeQuery = (idx: number | null): void => {
  *
  * @param idx - Index of the selected structure to show
  */
+// eslint-disable-next-line unicorn/no-null
 const startCollectionQuery = (idx: number | null): void => {
 
     if(idx === null) return;

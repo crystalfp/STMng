@@ -64,11 +64,11 @@ requestData(windowPath, (params: CtrlParams) => {
 handleSpecialKeys(windowPath);
 
 const inputValue = computed(() => {
-    if(displayMode.value === "table" && sgNumberIn.value !== 0) return sgNumberIn.value.toString();
+    if(displayMode.value === "table" && sgNumberIn.value !== 0) return String(sgNumberIn.value);
     return displayMode.value === "international" ? intlSymbolIn.value : inSymmetry.value;
 });
 const finalValue = computed(() => {
-    if(displayMode.value === "table" && sgNumberOut.value !== 0) return sgNumberOut.value.toString();
+    if(displayMode.value === "table" && sgNumberOut.value !== 0) return String(sgNumberOut.value);
     return displayMode.value === "symmop" ? outSymmetry.value : intlSymbol.value;
 });
 

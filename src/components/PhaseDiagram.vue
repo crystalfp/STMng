@@ -148,12 +148,12 @@ requestData(windowPath, (params: CtrlParams) => {
             const step = table.steps[i][j];
             const enthalpy = table.enthalpies[i][j];
 
-            if(lines.has(name)) {
-                const a = lines.get(name)!;
-                a.push({step, pl, ph, formula, enthalpy});
+            const a = lines.get(name);
+            if(a === undefined) {
+                lines.set(name, [{step, pl, ph, formula, enthalpy}]);
             }
             else {
-              lines.set(name, [{step, pl, ph, formula, enthalpy}]);
+                a.push({step, pl, ph, formula, enthalpy});
             }
         }
     }
@@ -356,12 +356,14 @@ const xp = (d: DataRecord): number => d.pl;
 const lp = (d: DataRecord): number => d.ph-d.pl;
 const sp = (d: DataRecord): string => d.specie;
 
+const separator = "\u{2002}\u{27F7}\u{2002}";
+
 /** Hover on a chart line */
 const triggerFunction = (d: DataRecord): string => {
 
     return `
         <b>${d.formula}</b> (step: ${d.step})<br>
-        Pressure range: ${d.pl.toFixed(1)}\u{2002}\u{27F7}\u{2002}${d.ph.toFixed(1)}
+        Pressure range: ${d.pl.toFixed(1)}${separator}${d.ph.toFixed(1)}
     `;
 };
 
@@ -379,7 +381,7 @@ const summaryTriggerFunction = (d: SummaryTableEntry): string => {
 
     return `
         <b>${d.formula}</b><br>
-        Pressure range: ${d.xs.toFixed(1)}\u{2002}\u{27F7}\u{2002}${d.xe.toFixed(1)}
+        Pressure range: ${d.xs.toFixed(1)}${separator}${d.xe.toFixed(1)}
     `;
 };
 
@@ -424,6 +426,8 @@ const chartMargins = ref({right: 0, top: 15, left: 10, bottom: 5});
 
 // Workaround to non-working CSS light-dark() in production
 const contrast = computed(() => (theme.value === "light" ? "#000" : "#FFF"));
+
+const halfSeparator = "\u{2002}\u{27F7}";
 
 </script>
 
@@ -471,7 +475,7 @@ const contrast = computed(() => (theme.value === "light" ? "#000" : "#FFF"));
           <tr v-for="e of selectedSummaries" :key="e.id">
             <td class="c1" v-html="e.formula"></td>
             <td class="c2">{{ e.step }}</td>
-            <td class="c3">{{ `${e.pl.toFixed(1)}\u2002\u27F7` }}</td>
+            <td class="c3">{{ `${e.pl.toFixed(1)}${halfSeparator}` }}</td>
             <td class="c4">{{ e.ph.toFixed(1) }}</td>
           </tr>
         </v-table>
@@ -484,7 +488,7 @@ const contrast = computed(() => (theme.value === "light" ? "#000" : "#FFF"));
             </tr>
           </thead>
           <tr v-for="e of selectedDetails" :key="e.id">
-            <td class="d1 text-right">{{ `${e.pl}\u2002\u27F7` }}</td>
+            <td class="d1 text-right">{{ `${e.pl}${halfSeparator}` }}</td>
             <td class="d2 text-right">{{ e.ph }}</td>
             <td class="text-right">{{ e.enthalpy }}</td>
             <td class="text-right">{{ e.step }}</td>

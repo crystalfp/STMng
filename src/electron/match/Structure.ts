@@ -216,6 +216,7 @@ const vectorsMatrixMultiply = (vectors: number[][], matrix: number[][]): number[
  * @returns The most primitive structure found
  */
 export const getPrimitiveStructure = (structure: SNL, tolerance = 0.25,
+    // eslint-disable-next-line unicorn/no-null
     constrainLatt: string[] | Record<string, number> | null = []
 ): SNL => {
 

@@ -225,12 +225,12 @@ export class XRDCalculator {
 
             // Deal with floating point precision issues
             if(inds.length > 0) {
-                const key = twoThetas[inds[0]].toString();
+                const key = String(twoThetas[inds[0]]);
                 peaks[key][0] += iHKL * lorentzFactor;
                 peaks[key][1].push(hkl);
             }
             else {
-                peaks[twoTheta.toString()] = [iHKL * lorentzFactor, [hkl], 1 / gHKL];
+                peaks[String(twoTheta)] = [iHKL * lorentzFactor, [hkl], 1 / gHKL];
                 twoThetas.push(twoTheta);
             }
         }

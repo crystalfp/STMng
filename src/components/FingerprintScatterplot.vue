@@ -90,6 +90,7 @@ const selectedPoints = reactive(new Set<number>());
 const noSelectedPoints = computed(() => selectedPoints.size === 0);
 
 /** Reference to the canvas element */
+// eslint-disable-next-line unicorn/no-null
 let canvas: HTMLCanvasElement | null;
 
 const errorMessage = ref("");

@@ -60,7 +60,6 @@ class AtomData {
 	 * Build the class
 	 */
 	private constructor() {
-		this.data = [];
 		this.symbol2atomZ.clear();
 	}
 

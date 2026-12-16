@@ -181,7 +181,7 @@ export class DrawUnitCell extends NodeCore {
 						atoms.push({
 							atomZ: structure.atoms[i].atomZ,
 							label: structure.atoms[i].label,
-							chain: structure.atoms[i].chain+a.toString()+b.toString()+c.toString(),
+							chain: structure.atoms[i].chain+String(a)+String(b)+String(c),
 							position,
 						});
 					}

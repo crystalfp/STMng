@@ -100,6 +100,7 @@ const DANGEROUS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
  * @param id - The identifier to sanitize
  * @returns Safe identifier, or undefined if the input is not usable.
  */
+// eslint-disable-next-line unicorn/no-null
 const sanitizeId = (id: string | undefined | null): string | undefined => {
 
     if(!id) return undefined;

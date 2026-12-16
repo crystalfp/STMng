@@ -74,16 +74,16 @@ export class VariableCompositionConvexHull {
 		const len = this.e.length;
 		for(let i=0; i < len; ++i) {
 			const key = this.parts[i];
-			if(minEnergies.has(key)) {
-				const entry = minEnergies.get(key)!;
+			const entry = minEnergies.get(key);
+			if(entry === undefined) {
+				minEnergies.set(key, {idx: i, energy: this.e[i]});
+			}
+			else {
 				const tol = Math.max(1e-8, Math.abs(entry.energy) * 1e-6);
 				if((this.e[i] < (entry.energy - tol)) ||
 				   (Math.abs(this.e[i] - entry.energy) <= tol && i < entry.idx)) {
 					minEnergies.set(key, {idx: i, energy: this.e[i]});
 				}
-			}
-			else {
-				minEnergies.set(key, {idx: i, energy: this.e[i]});
 			}
 		}
 

@@ -182,7 +182,7 @@ receiveFromNode(id, "new", (params: CtrlParams) => {
 const bondsLabel = computed<string>(() => {
 
     const nhb = nhbonds.value;
-    const nb = nbonds.value.toString();
+    const nb = String(nbonds.value);
     if(nhb === 0) return nb;
     return nhb > 1 ? `${nb} (of which ${nhb} H bonds)` : `${nb} (of which 1 H bond)`;
 });
@@ -253,6 +253,9 @@ onUnmounted(() => {
     stopWatcher2();
     stopWatcher3();
 });
+
+// eslint-disable-next-line unicorn/no-magic-escape-sequences
+const padEntry = (idx: number): string => String(idx).padStart(4, "\u{2002}");
 
 </script>
 
@@ -342,7 +345,7 @@ onUnmounted(() => {
     <v-label class="simple-title mb-3">Bond length to atom index</v-label>
     <table class="pa-1 pr-4 w-100 text-body-2"><tbody>
       <tr v-for="entry of bondData" :key="entry.idx">
-        <td class="w-3">{{ entry.idx.toString().padStart(4, "\u2002") }}</td>
+        <td class="w-3">{{ padEntry(entry.idx) }}</td>
         <td class="w-9">{{ entry.symbol }}</td>
         <td class="right">{{ entry.distance.toFixed(5) }}</td></tr>
     </tbody></table>

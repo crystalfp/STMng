@@ -42,6 +42,5 @@ export const formatFormula = (formula="unknown"): string => {
 
     const s = formula.replaceAll(/<\/?sup>/gu, "");
 
-    // eslint-disable-next-line unicorn/no-unsafe-string-replacement
     return s.replaceAll(/<sub>(\d+)<\/sub>/gu, repl).replaceAll(/<\/?sub>/gu, "");
 };

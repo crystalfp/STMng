@@ -232,7 +232,7 @@ export class ReaderPOSCAR implements ReaderImplementation {
 					const atomZ = atomsZ[currentIdx];
 					const atom: Atom = {
 						atomZ,
-						label: "Atom" + atomIdx.toString(),
+						label: "Atom" + String(atomIdx),
 						chain: "",
 						position
 					};

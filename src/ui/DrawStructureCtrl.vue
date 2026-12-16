@@ -164,7 +164,7 @@ const prepareLegend = (info: StructureRenderInfo): void => {
     for(let i=minBonds; i <= maxBonds; ++i) {
         controlStore.legendDiscrete.push({
             color: rgb2linear(colors[i]),
-            label: plus && i === maxBonds ? `${i}+` : i.toString()
+            label: plus && i === maxBonds ? `${i}+` : String(i)
         });
     }
 };

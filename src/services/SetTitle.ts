@@ -42,9 +42,11 @@ const titleParts = {
  */
 const combineParts = (): string => {
 	let out = titleParts.base;
-	if(titleParts.project) out += "\u{2003}—\u{2003}" + titleParts.project;
+	// eslint-disable-next-line unicorn/no-magic-escape-sequences
+	const separator = "\u{2003}—\u{2003}";
+	if(titleParts.project) out += separator + titleParts.project;
 	if(titleParts.file) {
-		out += "\u{2003}—\u{2003}" + titleParts.file;
+		out += separator + titleParts.file;
 		if(titleParts.standardized) out += " (standardized)";
 	}
 	return out;
