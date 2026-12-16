@@ -105,7 +105,7 @@ export class SimpleViewer {
 		onBeforeUnmount(() => {
 
 			this.resizeObserver!.disconnect();
-			// eslint-disable-next-line unicorn/no-null
+			// oxlint-disable-next-line unicorn/no-null
 			this.renderer!.setAnimationLoop(null);
 			this.renderer!.dispose();
 		});

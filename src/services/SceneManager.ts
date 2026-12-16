@@ -282,7 +282,7 @@ export class SceneManager {
 			SceneManager.scene.fog = new Fog(bck, near, far);
 		}
 		else {
-			// eslint-disable-next-line unicorn/no-null
+			// oxlint-disable-next-line unicorn/no-null
 			SceneManager.scene.fog = null;
 		}
 
