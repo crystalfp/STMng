@@ -25,7 +25,6 @@
     "@golar/vue",
     "rolldown",
     "@eslint/config-inspector",
-    "fallow",
     "tsrs"
   ],
   "tags": ["-knipIgnore"]
