@@ -90,7 +90,7 @@ export class DiffractionSpectra extends NodeCore {
 	}
 
 	description(): string {
-		return "Compute and display the X-Ray diffraction spectra for the input structure";
+		return "Compute and display the X-Ray or the Neutron diffraction spectra for the input structure";
 	}
 
 	override fromPreviousNode(data: Structure): void {
