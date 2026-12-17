@@ -24,6 +24,8 @@ To do:
   ☐ From aflow UID to the encyclopedia page (search does not work on the page)
   ☐ Migrate Vue-flow <https://vueflow.dev/learn/troubleshooting/migrate-to-v2>
   ✔ Optimize when to call `{XRD,ND}Calculator` @done(2026-12-11 19:29)
+  ☐ Add measurement units in Measure UI
+  ☐ In Measures add number of bonds on the selected atom
 
 Performance:
   ☐ Use web worker for heavy rendering <https://vueuse.org/core/useWebWorkerFn/> to unblock UI
