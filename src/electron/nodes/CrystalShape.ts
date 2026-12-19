@@ -145,7 +145,6 @@ export class CrystalShape extends NodeCore {
 			return {error: "Missing unit cell in input to compute crystal shape"};
 		}
 
-
 		// Do the computation if data changes
 		if(!this.crystalResults) {
 

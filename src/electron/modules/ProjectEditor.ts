@@ -44,6 +44,25 @@ export const createProjectEditor = (projectName: string): void => {
 	});
 };
 
+// TEST
+/**
+ * Create the project editor/viewer window (new version)
+ *
+ * @param projectName - Name of the loaded project or empty string if default project is loaded
+ */
+export const createProjectEditorNew = (projectName: string): void => {
+
+	const title = projectName === "" ? "View default project" : `View "${projectName}" project`;
+
+	createOrUpdateSecondaryWindow({
+		routerPath: "/project-editor-new",
+		width: 1800,
+		height: 800,
+		title,
+		data: {project: pm.projectGraphForEditor()}
+	});
+};
+
 /**
  * Send the project content to the editor/viewer window
  */

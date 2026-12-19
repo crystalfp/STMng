@@ -45,6 +45,10 @@ export const router = createRouter({
             component: (): Component => import("@/components/ProjectEditor.vue")
         },
         {
+            path: "/project-editor-new", // TEST
+            component: (): Component => import("@/components/ProjectEditorNew.vue")
+        },
+        {
             path: "/symmetries",
             component: (): Component => import("@/components/ShowSymmetries.vue")
         },

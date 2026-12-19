@@ -29,7 +29,7 @@ import {broadcastMessage, showDevToolsOnSecondaryWindow} from "./WindowsUtilitie
 import {refreshSystemMenu, openMenuEntry, sendAlertToClient,
         getCurrentNode} from "./ToClient";
 import {setMainTheme, isExtended, setExtended, getAtomDataDefault} from "./Preferences";
-import {createProjectEditor, sendProjectToEditor} from "./ProjectEditor";
+import {createProjectEditor, createProjectEditorNew, sendProjectToEditor} from "./ProjectEditor";
 import {pm} from "./ProjectManager";
 import {publicDirPath} from "./GetPublicPath";
 import {showLogFile} from "./AccessLog";
@@ -148,6 +148,14 @@ export const setupMenu = (isDevelopment: boolean, mainWindow: BrowserWindow): vo
                     label: "Project editor",
                     click() {
                         createProjectEditor(pm.getProjectName());
+                    }
+                },
+                {
+                    label: "Project editor (new)", // TEST
+                    enabled: isDevelopment,
+                    visible: isDevelopment,
+                    click() {
+                        createProjectEditorNew(pm.getProjectName());
                     }
                 },
                 {type: "separator"},
