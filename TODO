@@ -7,6 +7,7 @@ Requests:
   ☐ Create a tutorial
   ☐ Extending variable composition analysis to systems with >5 components.
   ☐ An option to specify an arbitrary section plane (see <https://github.com/mrdoob/three.js/blob/master/examples/misc_controls_transform.html>)
+  ☐ Integrate <https://github.com/coudertlab/CrystalNets.jl/tree/master>
 
 Bugs:
 
@@ -20,12 +21,12 @@ To do:
   ☐ Add synchronization between documentation and site
   ☐ Check user interface against <https://interfaces.dev/cheat-sheet>
   ☐ Add color legend to orthoslice and isosurfaces
-  ✔ Remove `querySelector` (use ref) @done(2026-12-12 06:29)
   ☐ From aflow UID to the encyclopedia page (search does not work on the page)
   ☐ Migrate Vue-flow <https://vueflow.dev/learn/troubleshooting/migrate-to-v2>
-  ✔ Optimize when to call `{XRD,ND}Calculator` @done(2026-12-11 19:29)
   ☐ Add measurement units in Measure UI
   ☐ In Measures add number of bonds on the selected atom
+  ☐ In computed bonds fix Poly mode (use mirrored internal atoms)
+  ☐ Fix Aflow method for find similar
 
 Performance:
   ☐ Use web worker for heavy rendering <https://vueuse.org/core/useWebWorkerFn/> to unblock UI
@@ -78,6 +79,8 @@ Reference:
   ☐ Use a composable instead of Pinia for messages <https://dev.to/jacobandrewsky/sharing-composable-state-in-vue-apps-41l1>
 
 Archive:
+  ✔ Remove `querySelector` (use ref) @done(2026-12-12 06:29) @project(To do)
+  ✔ Optimize when to call `{XRD,ND}Calculator` @done(2026-12-11 19:29) @project(To do)
   ✔ Find font with better subscripts @done(2026-12-05 10:44) @project(To do)
   ✔ Add color legend for the number of bonds (Bonds) @done(2026-12-03 15:09) @project(To do)
   ✔ Find similar: color for related is not readable for light theme @done(2026-12-05 10:44) @project(To do)
