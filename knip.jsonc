@@ -24,8 +24,7 @@
     "@rollup/plugin-node-resolve",
     "@golar/vue",
     "rolldown",
-    "@eslint/config-inspector",
-    "tsrs"
+    "@eslint/config-inspector"
   ],
   "tags": ["-knipIgnore"]
 }

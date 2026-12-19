@@ -11,8 +11,6 @@
     "src/electron/shapes/WorkerShape.ts"
   ],
   "ignorePatterns": [
-    "**/linux-scripts/**",
-    "**/other/**",
     "public/doc/**",
     "docgen.config.js",
     "golar.config.mts"
@@ -29,6 +27,11 @@
       "typedoc",
       "typedoc-plugin-vue",
       "vue-docgen-cli"
+  ],
+  "ignoreWorkspaces": [
+    "linux-scripts",
+    "other/**",
+    "save/**"
   ],
   "ignoreUnresolvedImports": ["./vuetify/style/layers.css"],
   "duplicates": {
