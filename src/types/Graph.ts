@@ -86,6 +86,9 @@ export interface GraphNode {
         /** Height */
         h: number;
     };
+
+    /** If the node has been selected */
+    selected?: boolean;
 }
 
 /**

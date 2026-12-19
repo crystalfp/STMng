@@ -54,8 +54,8 @@ const projectModified = ref(false);
 const currentProjectPath = ref("");
 
 /** The graph nodes and edges */
-const nodes = reactive<GraphNode[]>([]);
-const edges = reactive<GraphEdge[]>([]);
+const nodes = ref<GraphNode[]>([]);
+const edges = ref<GraphEdge[]>([]);
 
 // Spacing between nodes in the diagonal default layout
 const X_INCREMENT = 150;
@@ -74,7 +74,7 @@ const prepareGraph = (projectInfo: ProjectInfo): void => {
     let y = 5;
 
     // Fill the nodes
-    nodes.length = 0;
+    nodes.value.length = 0;
     for(const item in projectInfo.graph) {
 
         const node = projectInfo.graph[item];
@@ -94,7 +94,7 @@ const prepareGraph = (projectInfo: ProjectInfo): void => {
             x = node.x;
             y = node.y;
         }
-        nodes.push({
+        nodes.value.push({
             id: item,
             label: node.label,
             hasInput,
@@ -109,7 +109,7 @@ const prepareGraph = (projectInfo: ProjectInfo): void => {
     }
 
     // Fill the edges
-    edges.length = 0;
+    edges.value.length = 0;
     for(const item in projectInfo.graph) {
 
         const node = projectInfo.graph[item];
@@ -117,7 +117,7 @@ const prepareGraph = (projectInfo: ProjectInfo): void => {
         const toId = node.id;
         const fromId = node.in;
 
-        if(fromId) edges.push({
+        if(fromId) edges.value.push({
             fromId,
             toId
         });
@@ -159,8 +159,8 @@ const prepareGraph = (projectInfo: ProjectInfo): void => {
  */
 const createProjectGraph = (): void => {
 
-    nodes.length = 0;
-    nodes.push({
+    nodes.value.length = 0;
+    nodes.value.push({
         id: "viewer",
         label: "Viewer",
         hasInput: false,
@@ -212,11 +212,11 @@ const sanitizeId = (id: string | undefined | null): string | undefined => {
 const saveProjectGraph = (saveAs: boolean): void => {
 
     let hasErrors = false;
-    for(const node of nodes) {
+    for(const node of nodes.value) {
 
         if(!node.hasInput) continue;
         let notConnected = true;
-        for(const edge of edges) {
+        for(const edge of edges.value) {
             if(edge.toId === node.id) {
                 notConnected = false;
             }
@@ -230,7 +230,7 @@ const saveProjectGraph = (saveAs: boolean): void => {
     if(hasErrors || !projectModified.value) return;
 
     // Sort the node left to right and top to bottom
-    const sortedNodes = nodes.toSorted(sortGraph);
+    const sortedNodes = nodes.value.toSorted(sortGraph);
 
     const graph: ProjectGraph = {};
     for(const node of sortedNodes) {

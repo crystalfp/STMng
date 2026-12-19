@@ -85,6 +85,7 @@ watchEffect(() => {
     for(const node of nodes.value) {
         // console.log("NODE:", node.id, node.label);
         node.size = {w: 8*(node.label.length+10), h: 50};
+        node.selected = false;
     }
 
     setTimeout(() => {
@@ -98,7 +99,7 @@ watchEffect(() => {
         }
     }, 100);
 
-    centerGraph(false);
+    if(!dragging) centerGraph(false);
 });
 
 // watchEffect(() => {
@@ -209,14 +210,34 @@ const handleDrop = (event: DragEvent): void => {
 
 const viewBox = computed(() => `${bX.value} ${bY.value} ${bW.value} ${bH.value}`);
 
+const selectNode = (id: string): void => {
+
+    for(const node of nodes.value) {
+        if(node.id === id) {
+            node.selected = !node.selected;
+            break;
+        }
+    }
+};
+
+const selectPort = (id: string, isInput: boolean): void => {
+
+    for(const node of nodes.value) {
+        if(node.id === id) {
+            console.log("Port", isInput ? "input" : "output", "on node", id);
+            break;
+        }
+    }
+};
+
 </script>
 
 
 <template>
 <svg :width="SVG_WIDTH" :height="SVG_HEIGHT" x="0" y="0" :viewBox class="svg"
-     xmlns="http://www.w3.org/2000/svg"  @dragover.prevent="handleDragOver"
-      @drop="handleDrop"
-     @mousedown="mousedown" @mouseup="mouseup" @mousemove="mousemove" @wheel="zoom">
+     xmlns="http://www.w3.org/2000/svg"
+     @dragover.prevent="handleDragOver" @drop="handleDrop"
+     @mousedown.prevent.stop="mousedown" @mouseup="mouseup" @mousemove.prevent.stop="mousemove" @wheel.prevent="zoom">
   <defs>
 		<!-- Arrow -->
 		<marker id="arrow" markerWidth="6" markerHeight="4" refX="4" refY="2"
@@ -225,10 +246,15 @@ const viewBox = computed(() => `${bX.value} ${bY.value} ${bW.value} ${bH.value}`
 		</marker>
 	</defs>
   <svg v-for="node of nodes" :id="node.id" :key="node.id" class="node"
-       :x="node.position.x" :y="node.position.y">
-			<rect x="1" y="1" fill="#0F0"
-				:width="node.size!.w" :height="node.size!.h" rx="10" ry="10"/>
-            <text x="5" y="30" stroke="red" class="plain-text">{{ node.label }}</text>
+       :x="node.position.x" :y="node.position.y"
+       @mousedown.prevent.stop="selectNode(node.id)">
+		<rect x="6" y="0" :fill="node.selected ? '#E6E600' : '#0F0'"
+				:width="node.size!.w+10" :height="node.size!.h" rx="10" ry="10"/>
+    <circle v-if="node.hasInput" cx="6" cy="25" r="5" class="port"
+            @mousedown.stop="selectPort(node.id, true)"/>
+    <circle v-if="node.hasOutput" :cx="node.size!.w+16" cy="25" r="5" class="port"
+            @mousedown.stop="selectPort(node.id, false)"/>
+    <text x="16" y="30" fill="#FFF" class="plain-text">{{ node.label }}</text>
   </svg>
 </svg>
 </template>
@@ -251,4 +277,10 @@ const viewBox = computed(() => `${bX.value} ${bY.value} ${bW.value} ${bH.value}`
   width: 100px;
 }
 
+.port {
+  stroke: red;
+  stroke-width: 2px;
+  fill: blue;
+  cursor: crosshair;
+}
 </style>
