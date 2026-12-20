@@ -31,7 +31,8 @@
     "cruise:archi": "depcruise -v -T archi -x cpp/ src | dot -T svg | depcruise-wrap-stream-in-html > local-doc/dependency-graph.html",
     "cruise:flat": "depcruise -v -T flat -x cpp/ src | dot -T svg | depcruise-wrap-stream-in-html > local-doc/dependency-graph.html",
     "cruise:json": "depcruise -v -T json -c .dependency-cruiser.js src > dep.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "fallow": "fallow dead-code --type-aware"
   },
   "dependencies": {
     "@derschmale/tympanum": "^1.3.6",

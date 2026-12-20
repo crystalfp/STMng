@@ -13,9 +13,10 @@
   "ignorePatterns": [
     "public/doc/**",
     "docgen.config.js",
-    "golar.config.mts"
+    "golar.config.mts",
+    "src/electron/fingerprint/KDtree.mjs"
   ],
-  "ignoreBinaries": ["dot"],
+  "ignoreBinaries": ["dot", "fallow"],
   "ignoreDependencies": [
       "@golar/vue",
       "@eslint/config-inspector",
