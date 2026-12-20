@@ -35,6 +35,7 @@ import {publicDirPath} from "./GetPublicPath";
 import {showLogFile} from "./AccessLog";
 import {selectAtomDataFile} from "./AtomDataManager";
 import type {CtrlParams} from "@/types";
+import {sm} from "@/services/SceneManager";
 
 /**
  * Open documentation file
@@ -235,7 +236,7 @@ export const setupMenu = (isDevelopment: boolean, mainWindow: BrowserWindow): vo
                     click(event) {
                         setExtended(event.checked);
                         openMenuEntry("extend-viewer", event.checked ? "yes" : "no");
-                        broadcastMessage("extended-screen");
+                        sm.modified();
                     }
                 }
             ]

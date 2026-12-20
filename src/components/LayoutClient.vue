@@ -30,7 +30,6 @@ import {sm} from "@/services/SceneManager";
 import {isLoaded, handleFullscreen, receiveRefreshMenu,
         setProjectPathInTitle, receiveMenuSelection,
         receiveNotifications, sendToNode,
-        receiveBroadcast,
         handleExitConfirmation} from "@/services/RoutesClient";
 import {showNodeAlert, showSystemAlert} from "@/services/AlertMessage";
 import {theme} from "@/services/ReceiveTheme";
@@ -130,15 +129,6 @@ const toggleNormalScreen = (): void => {
     normalScreen.value = !normalScreen.value;
     sendToNode("SYSTEM", "extended", {normalScreen: normalScreen.value});
 };
-
-receiveBroadcast((eventType: string) => {
-
-    if(eventType === "extended-screen") {
-
-        // To redraw the scene after toggling extended screen
-        sm.modified();
-    }
-});
 
 // Application exit confirmation
 const showExitConfirm = ref(false);
