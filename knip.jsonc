@@ -12,7 +12,8 @@
   "project": ["src/**/*.{js,ts,vue}"],
   "ignoreBinaries": [
     "start",
-    "dot"
+    "dot",
+    "fallow"
   ],
   "ignoreDependencies": [
     "vue-docgen-cli",
