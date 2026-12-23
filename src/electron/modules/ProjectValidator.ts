@@ -28,7 +28,7 @@ import type {Project} from "@/types";
 import {object as vObject, record as vRecord, pipe as vPipe,
 		string as vString, nonEmpty as vNonEmpty, optional as vOptional,
 		union as vUnion, number as vNumber, boolean as vBoolean,
-		flatten as vFlatten, safeParse} from "valibot";
+		flatten as vFlatten, safeParse, minValue as vMinValue} from "valibot";
 
 const projectSchema = vObject({
 	graph: vRecord(
@@ -37,8 +37,8 @@ const projectSchema = vObject({
 					label: vPipe(vString(), vNonEmpty("Missing label")),
 					type: vPipe(vString(), vNonEmpty("Missing type")),
 					in: vOptional(vString()),
-					x: vOptional(vNumber()),
-					y: vOptional(vNumber())
+					x: vOptional(vPipe(vNumber(), vMinValue(0, "Graph X value should be positive"))),
+					y: vOptional(vPipe(vNumber(), vMinValue(0, "Graph Y value should be positive")))
 				}),
 	),
 	ui: vOptional(vRecord(
