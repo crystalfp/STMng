@@ -176,12 +176,12 @@ const triggerFunction = (d: DataRecord): string => {
 
     return `
         <b>${d.formula}</b><br>
-        <table>
+        <table><tbody>
         <tr><td>Step:</td><td class="rd">${d.step}</td></tr>
         <tr><td>Energy:</td><td class="rd">${d.y!.toFixed(4)}</td></tr>
         <tr><td>Distance:</td><td class="rd">${d.delta!.toFixed(4)}</td></tr>
         <tr><td>Volume:</td><td class="rd">${d.x!.toFixed(4)}</td></tr>
-        </table>
+        </tbody></table>
     `;
 };
 

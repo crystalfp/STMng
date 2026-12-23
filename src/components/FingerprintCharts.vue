@@ -79,10 +79,10 @@ const triggers = {
 
         const x = titleX.value.includes("step") ? d.x.toFixed(0) : d.x.toFixed(3);
         return `
-        <table>
+        <table><tbody>
         <tr><td>${titleX.value}:</td><td>${x}</td></tr>
         <tr><td>${titleY.value}:</td><td>${d.y.toFixed(3)}</td></tr>
-        </table>
+        </tbody></table>
         `;
     }
 };

@@ -49,7 +49,7 @@ declare module "troika-three-text" {
 						| "middle" | "bottom-baseline" | "bottom";
 	}
 
-	export class BatchedText extends Text {
+	class BatchedText extends Text {
 
 		constructor();
 		update(camera: Camera): void;

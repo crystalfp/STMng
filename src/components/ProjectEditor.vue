@@ -893,7 +893,7 @@ const border = computed(() => (theme.value === "light" ? "#808080" : "#B3B3B3"))
                 @edge-update="onEdgeUpdate"
                 @connect="onConnect">
         <Panel v-if="showPanel" position="top-right">
-          <table class="w-100 mb-2">
+          <table class="w-100 mb-2"><tbody>
             <tr v-for="ni of nodeInfo" :key="ni.id">
               <td class="info-line">{{ ni.label }}</td>
               <td v-if="ni.id === 'lb'">
@@ -901,7 +901,7 @@ const border = computed(() => (theme.value === "light" ? "#808080" : "#B3B3B3"))
                               @update:modelValue="updateLabel"/></td>
               <td v-else><v-label>{{ ni.value }}</v-label></td>
             </tr>
-          </table>
+          </tbody></table>
           <v-btn :disabled="dontDelete" block @click="deleteNode">{{ deleteLabel }}</v-btn>
         </Panel>
         <!-- bind your custom node type to a component by using slots,
