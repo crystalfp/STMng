@@ -22,11 +22,12 @@ To do:
   ☐ Check user interface against <https://interfaces.dev/cheat-sheet>
   ☐ Add color legend to orthoslice and isosurfaces
   ☐ From aflow UID to the encyclopedia page (search does not work on the page)
-  ☐ Migrate Vue-flow <https://vueflow.dev/learn/troubleshooting/migrate-to-v2>
+  ✘ Migrate Vue-flow <https://vueflow.dev/learn/troubleshooting/migrate-to-v2> @cancelled(2026-12-23 16:42)
   ☐ Add measurement units in Measure UI
   ☐ In Measures add number of bonds on the selected atom
   ☐ In computed bonds fix Poly mode (use mirrored internal atoms)
   ☐ Fix Aflow method for find similar
+  ☐ In Proj editor enable wheel for panning ↕ and ↔ in addition to zoom
 
 Performance:
   ☐ Use web worker for heavy rendering <https://vueuse.org/core/useWebWorkerFn/> to unblock UI
