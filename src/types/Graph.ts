@@ -48,6 +48,13 @@ export interface AvailableNode {
     type: string;
 }
 
+export interface GraphPosition {
+    /** X (pixels) */
+    x: number;
+    /** Y (pixels) */
+    y: number;
+}
+
 /**
  * One node of the project
  */
@@ -72,12 +79,7 @@ export interface GraphNode {
 	type: string;
 
     /** Node position on the graph */
-    position: {
-        /** X (pixels) */
-        x: number;
-        /** Y (pixels) */
-        y: number;
-    };
+    position: GraphPosition;
 
 	/** Size of the node (computed on display) */
 	size?: {
@@ -101,4 +103,7 @@ export interface GraphEdge {
 
 	/** ID of the ending node */
 	toId: string;
+
+    /** Parameters for the line edge */
+    p?: number[];
 }

@@ -457,7 +457,7 @@ const handleDragStart = (event: DragEvent, nodeModel: AvailableNode): void => {
 // const bck = computed(() => (theme.value === "light" ? "#AAAAAAC0" : "#2D3748C0"));
 const border = computed(() => (theme.value === "light" ? "#808080" : "#B3B3B3"));
 
-const centerGraph = (): void => {
+const resetView = (): void => {
 
     centering.value = !centering.value;
 };
@@ -485,10 +485,11 @@ const centerGraph = (): void => {
       </v-menu>
     </div>
     <div class="vv">
-       <graph-editor v-model:nodes="nodes" v-model:edges="edges" :centering />
+       <graph-editor v-model:nodes="nodes" v-model:edges="edges" :reset-view="centering"
+                     @change="projectModified = true"/>
     </div>
     <div class="bb button-strip">
-        <v-btn @click="centerGraph">Center</v-btn>
+        <v-btn @click="resetView">Reset view</v-btn>
       <v-btn @click="confirmNewProject">New project</v-btn>
       <v-btn :disabled="!projectModified || currentProjectPath===''"
             @click="saveProjectGraph(false)">Save</v-btn>
