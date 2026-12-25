@@ -23,6 +23,7 @@
  * along with STMng. If not, see https://gnu.org/licenses/ .
  */
 import {sendAlertToClient} from "./ToClient";
+import {pm} from "./ProjectManager";
 import type {Project} from "@/types";
 
 import {object as vObject, record as vRecord, pipe as vPipe,
@@ -77,8 +78,7 @@ export const projectIsValid = (prj: Project): boolean => {
 	}
 
 	// Check IDs and then check for the presence of cycles
-	// eslint-disable-next-line unicorn/prefer-logical-operator-over-ternary
-	return checkIds(prj) ? checkCycles(prj) : false;
+	return checkIds(prj) && checkCycles(prj);
 };
 
 // > Check node IDs in the project
@@ -87,15 +87,15 @@ const reservedIds = new Set<string>(["SYSTEM", "PROJECT", "PREFERENCES",
 									 "WINDOW", "LOGFILE", "__proto__"]);
 
 /**
- * Check node IDs in the project
+ * Check node IDs in the project and correct connections between nodes
  *
  * @param prj - The project
  * @returns True if there are no problems with the id of the modules
  */
 const checkIds = (prj: Project): boolean => {
 
+	// Check valid id (not reserved and not duplicated)
 	const ids = new Set<string>();
-
 	for(const id in prj.graph) {
 
 		if(reservedIds.has(id)) {
@@ -110,16 +110,40 @@ const checkIds = (prj: Project): boolean => {
 		ids.add(id);
 	}
 
+	// Now check connections
 	for(const id in prj.graph) {
 
 		const entry = prj.graph[id];
+
+		const entryTypeData = pm.typeData(entry.type);
+		if(!entryTypeData) {
+			sendAlertToClient(`Node "${id}" has invalid type`);
+			return false;
+		}
+
 		if(!entry.in) continue;
+
+		// Verify node accepts inputs
+		if(!entryTypeData.in) {
+			sendAlertToClient(`Node "${id}" has no input but accepts inputs`);
+			return false;
+		}
 		const inputs = entry.in.replaceAll(" ", "").split(",");
 
 		for(const input of inputs) {
-			if(ids.has(input)) continue;
-			sendAlertToClient(`Invalid input to node "${id}": ${input}`);
-			return false;
+
+			// Verify input are valid
+			if(!ids.has(input)) {
+				sendAlertToClient(`Invalid input to node "${id}": "${input}"`);
+				return false;
+			}
+
+			// Verify input come from a node that provides output
+			const td = pm.typeData(prj.graph[input].type);
+			if(!td?.out) {
+				sendAlertToClient(`Input of node "${id}" from node "${input}" that has no output`);
+				return false;
+			}
 		}
 	}
 
