@@ -237,7 +237,6 @@ const saveProjectGraph = (saveAs: boolean): void => {
 
         const safeId = sanitizeId(node.id);
         if(!safeId) continue;
-/*
 
         graph[safeId] = {
             label: node.label,
@@ -245,8 +244,12 @@ const saveProjectGraph = (saveAs: boolean): void => {
             x: Math.round(node.position.x),
             y: Math.round(node.position.y)
         };
-        if(node.in !== "") graph[safeId].in = node.in;
-    */
+
+        const inputs = [];
+        for(const edge of edges.value) {
+            if(edge.toId === node.id) inputs.push(edge.fromId);
+        }
+        if(inputs.length > 0) graph[safeId].in = inputs.join(",");
     }
 
     askNode("SYSTEM", "modified-project", {
@@ -489,7 +492,7 @@ const resetView = (): void => {
                      @change="projectModified = true"/>
     </div>
     <div class="bb button-strip">
-        <v-btn @click="resetView">Reset view</v-btn>
+      <v-btn @click="resetView">Reset view</v-btn>
       <v-btn @click="confirmNewProject">New project</v-btn>
       <v-btn :disabled="!projectModified || currentProjectPath===''"
             @click="saveProjectGraph(false)">Save</v-btn>

@@ -156,6 +156,17 @@ class ProjectManager {
 	}
 
 	/**
+	 * Return type data
+	 *
+	 * @param nodeType - Type to be returned
+	 * @returns All data about the requested type (undefined if non-existent)
+	 */
+	typeData(nodeType: string): OneNodeInfo | undefined {
+
+		return this.allNodesMap.get(nodeType);
+	}
+
+	/**
 	 * Read and verify project file
 	 *
 	 * @param filename - Filename to read and verify
