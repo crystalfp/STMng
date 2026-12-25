@@ -489,7 +489,7 @@ const resetView = (): void => {
     </div>
     <div class="vv">
        <graph-editor v-model:nodes="nodes" v-model:edges="edges" :reset-view="centering"
-                     @change="projectModified = true"/>
+                     :theme @change="projectModified = true"/>
     </div>
     <div class="bb button-strip">
       <v-btn @click="resetView">Reset view</v-btn>

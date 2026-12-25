@@ -26,8 +26,8 @@ import {computed, onMounted, ref, watch, watchEffect} from "vue";
 import type {AvailableNode, GraphNode, GraphEdge, GraphPosition} from "@/types/Graph";
 
 // > Viewport
-const SVG_WIDTH = 2500;
-const SVG_HEIGHT = 3000;
+const SVG_WIDTH = 5000;
+const SVG_HEIGHT = 6000;
 
 const bX = ref(0);
 const bY = ref(0);
@@ -68,10 +68,13 @@ onMounted(() => {
     svg = document.querySelector<SVGElement>(".svg");
 });
 
+const dontDelete = ref(false);
+const showConfirm = ref(false);
+
 // > Get input properties and define change emit
 const nodes = defineModel<GraphNode[]>("nodes", {required: true});
 const edges = defineModel<GraphEdge[]>("edges", {required: true});
-const props = defineProps<{resetView: boolean}>();
+const props = defineProps<{resetView: boolean; theme: string}>();
 
 const emit = defineEmits<{
   change: [];
@@ -101,8 +104,10 @@ const resetGraphView = (resetScale=true): void => {
     bW.value = SVG_WIDTH;
     bH.value = SVG_HEIGHT;
 };
+watch(() => props.resetView, () => resetGraphView());
 
-watch(props, () => resetGraphView());
+// Change edges color when changing theme
+const edgesColor = computed(() => (props.theme === "light" ? "#6A6A6A" : "#C4C4C4"));
 
 /**
  * Compute the Bezier spline connection parameters
@@ -221,6 +226,7 @@ const mousedown = (event: MouseEvent): void => {
 
         node.selected = false;
     }
+    dontDelete.value = false;
 
     if(event.button !== 0) return;
     dragging = true;
@@ -259,6 +265,9 @@ const mousemove = (event: MouseEvent): void => {
     const scale = bW.value / svg!.clientWidth;
     bX.value = vbX - deltaX * scale;
     bY.value = vbY - deltaY * scale;
+
+    if(bX.value < 0) bX.value = 0;
+    if(bY.value < 0) bY.value = 0;
 };
 
 /**
@@ -347,7 +356,8 @@ const handleDrop = (event: DragEvent): void => {
  */
 const selectNode = (event: MouseEvent, id: string): void => {
 
-    if(event.button !== 0 && event.button !== 2) return;
+    const button = event.button;
+    if(button !== 0 && button !== 2) return;
 
     nodeIn = "";
     let idx = 0;
@@ -367,11 +377,16 @@ const selectNode = (event: MouseEvent, id: string): void => {
     for(const node of nodes.value) {
 
         if(node.id === id) {
-            node.selected = !node.selected;
+            if(button === 0) {
+                node.selected = !node.selected;
+            }
+            else if(button === 2) node.selected = true;
             nodeSelected = node;
+            dontDelete.value = node.type === "viewer-3d";
         }
         else if(node.id === nodeIn) {
             nodeIn = node.label;
+            node.selected = false;
         }
         else {
             node.selected = false;
@@ -400,6 +415,9 @@ const moveNode = (event: MouseEvent): void => {
 
     nodeSelected.position.x += Math.round(deltaX*nodeMoveScale);
     nodeSelected.position.y += Math.round(deltaY*nodeMoveScale);
+
+    if(nodeSelected.position.x < 0) nodeSelected.position.x = 0;
+    if(nodeSelected.position.y < 0) nodeSelected.position.y = 0;
 
     // Move edge entering the node if present
     if(edgeIn >= 0) {
@@ -477,13 +495,21 @@ const edgePath = (p: number[]): string => {
 };
 
 /**
+ * Ask to delete a node (then will ask confirmation)
+ */
+const askDeleteNode = (): void => {
+
+    showPanel.value = false;
+    showConfirm.value = true;
+};
+
+/**
  * Delete the node from the popup
  *
  * @param id - Id of the node to be deleted
  */
-const deleteNode = (id: string | undefined): void => {
+const confirmDeletion = (id: string | undefined): void => {
 
-    showPanel.value = false;
     if(!id) return;
 
     let idx = 0;
@@ -510,6 +536,28 @@ const deleteNode = (id: string | undefined): void => {
     for(let i=edgesToDelete.length-1; i >= 0; --i) {
         edges.value.splice(edgesToDelete[i], 1);
     }
+
+    showConfirm.value = false;
+};
+
+
+/**
+ * Update node label on the graph
+ *
+ * @param label - Edited label
+ */
+const updateLabel = (label: string): void => {
+
+    if(!label || !nodeSelected) return;
+
+    for(const node of nodes.value) {
+        if(node.id === nodeSelected.id) {
+            node.label = label;
+            emit("change");
+            // TBD moving links
+            break;
+        }
+    }
 };
 
 </script>
@@ -525,13 +573,13 @@ const deleteNode = (id: string | undefined): void => {
 		<!-- Arrow -->
 		<marker id="arrow" markerWidth="6" markerHeight="4" refX="4" refY="2"
 		 		orient="auto" markerUnits="strokeWidth">
-			<polygon points="0,0 0,4 6,2" fill="#FFF"/>
+			<polygon points="0,0 0,4 6,2" :fill="edgesColor"/>
 		</marker>
 	</defs>
   <svg v-for="node of nodes" :id="node.id" :key="node.id" class="node"
        :x="node.position.x" :y="node.position.y"
        @contextmenu="contextMenu($event, node)"
-       @mousedown.prevent.stop="selectNode($event, node.id)"
+       @mousedown.prevent.stop.capture="selectNode($event, node.id)"
        @mousemove.prevent.stop.capture="moveNode"
        @mouseup="releaseNode">
 		<rect x="6" y="0" :fill="node.selected ? '#E6E600' : '#00FF40'"
@@ -544,31 +592,46 @@ const deleteNode = (id: string | undefined): void => {
   </svg>
   <svg v-for="edge of edges" :key="`${edge.fromId}${edge.toId}`" class="edge">
     <path :d="edgePath(edge.p!)"
-        stroke="#FFF"
+        :stroke="edgesColor"
         style="stroke-width: 2; stroke-linecap: butt; fill: none; stroke-opacity: 0.7;"
         marker-end="url(#arrow)" pointer-events="none" vector-effect="non-scaling-stroke"/>
 	</svg>
 </svg>
 
-<v-menu :modelValue="showPanel" :target="[xPanel, yPanel]" width="350" location="top"
+<v-menu v-if="nodeSelected!==undefined" :modelValue="showPanel" :target="[xPanel, yPanel]" width="350" location="top"
         :close-on-content-click="false">
-  <v-card :title="nodeSelected?.label ?? 'Unknown'" class="panel">
+  <v-card :title="nodeSelected!.label" focus-visible-buttons class="panel">
     <v-card-text>
-      <table>
+      <table style="width: 100%;">
         <tbody>
-          <tr><td>Node ID:</td><td>{{ nodeSelected?.id ?? ''}}</td></tr>
-          <tr><td>Node type:</td><td>{{ nodeSelected?.type ?? '' }}</td></tr>
+          <tr><td style="width: 6rem;">Node ID:</td><td>{{ nodeSelected!.id}}</td></tr>
+          <tr><td>Node label:</td>
+              <td><v-text-field v-model.trim="nodeSelected!.label" :hide-details="true"
+                    density="compact" @update:modelValue="updateLabel"/></td></tr>
+          <tr><td>Node type:</td><td>{{ nodeSelected!.type }}</td></tr>
           <tr><td>Input from:</td><td>{{ nodeIn }}</td></tr>
-          <tr><td>Graphics:</td><td>{{ nodeSelected?.graphic ?? "none" }}</td></tr>
+          <tr><td>Graphics:</td><td>{{ nodeSelected!.graphic }}</td></tr>
         </tbody>
       </table>
     </v-card-text>
     <v-card-actions>
-      <v-btn class="panel-btn" @click="showPanel=false">Close</v-btn>
-      <v-btn class="panel-btn" @click="deleteNode(nodeSelected?.id)">Delete</v-btn>
+      <v-btn v-focus @click="showPanel=false">Close</v-btn>
+      <v-btn :disabled="dontDelete" @click="askDeleteNode">Delete</v-btn>
     </v-card-actions>
   </v-card>
 </v-menu>
+
+<v-dialog v-model="showConfirm">
+  <v-card title="Confirm deletion"
+          :text='`Do you want to remove the "${nodeSelected?.label ?? "Unknown"}" node?`'
+          class="mx-auto no-select focus-visible-buttons" elevation="16" max-width="500">
+    <v-card-actions>
+        <v-btn v-focus @click="showConfirm=false">Dismiss</v-btn>
+        <v-btn @click="confirmDeletion(nodeSelected?.id)">Delete selected</v-btn>
+    </v-card-actions>
+  </v-card>
+</v-dialog>
+
 </template>
 
 
@@ -581,7 +644,6 @@ const deleteNode = (id: string | undefined): void => {
 .plain-text {
   font-size: 1.1rem;
   stroke: #077203;
-  /* stroke: #121212; */
   cursor: pointer;
 }
 
@@ -593,17 +655,9 @@ const deleteNode = (id: string | undefined): void => {
 }
 
 .panel {
-  /* position: absolute;
-  z-index: 800; */
-  background-color: #B85B55;
   overflow: hidden auto;
   padding: 0 !important;
   color: white;
-  /* color: v-bind(highlight); */
-}
-
-.panel-btn {
-  color: #040115;
 }
 
 .node {
