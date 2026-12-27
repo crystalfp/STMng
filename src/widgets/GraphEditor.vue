@@ -38,13 +38,6 @@ const viewBox = computed(() => `${bX.value} ${bY.value} ${bW.value} ${bH.value}`
 
 // > Global variables
 // Move operations
-let dragging = false;
-let movingNode = false;
-
-// Mouse interaction
-const TOL = 5;
-let startX = 0;
-let startY = 0;
 let vbX = 0;
 let vbY = 0;
 
@@ -61,6 +54,26 @@ let nodeIn: string;
 let edgeIn: number;
 const edgeOut: number[] = [];
 
+/**
+ * Kind of mouse operation
+ */
+const MouseOperation = {
+    idle:       0,
+    background: 1,
+    node:       2,
+    port:       3,
+} as const;
+type Operation = (typeof MouseOperation)[keyof typeof MouseOperation];
+
+const currentOperation = ref<Operation>(MouseOperation.idle);
+
+// Mouse interaction
+const TOL = 5;
+const startX = ref(0);
+const startY = ref(0);
+const endX = ref(0);
+const endY = ref(0);
+
 // The SVG object
 // eslint-disable-next-line unicorn/no-null
 let svg: SVGElement | null;
@@ -75,10 +88,7 @@ const showConfirm = ref(false);
 const nodes = defineModel<GraphNode[]>("nodes", {required: true});
 const edges = defineModel<GraphEdge[]>("edges", {required: true});
 const props = defineProps<{resetView: boolean; theme: string}>();
-
-const emit = defineEmits<{
-  change: [];
-}>();
+const emit = defineEmits<{change: []}>();
 
 /**
  * Reset view position and zoom
@@ -110,6 +120,14 @@ watch(() => props.resetView, () => resetGraphView());
 const edgesColor = computed(() => (props.theme === "light" ? "#6A6A6A" : "#C4C4C4"));
 
 /**
+ * Compute horizontal delta between two ports
+ *
+ * @param xf - X of starting node
+ * @param xt - X of ending node
+ */
+const xDelta = (xf: number, xt: number): number => (xt < xf+50 ? 200 : (xt-xf)/3);
+
+/**
  * Compute the Bezier spline connection parameters
  *
  * @param portFrom - Position of the node from which the edge starts
@@ -121,7 +139,7 @@ const computeEdgeEndpoints = (portFrom: GraphPosition, portTo: GraphPosition): n
     const yf = portFrom.y;
     const xt = portTo.x;
     const yt = portTo.y;
-    const delta = xt <= xf ? 200 : (xt-xf)/3;
+    const delta = xDelta(xf, xt);
 
     return [
         xf,
@@ -130,7 +148,7 @@ const computeEdgeEndpoints = (portFrom: GraphPosition, portTo: GraphPosition): n
         yt,
         xf + delta,
         yf,
-		xt - delta,
+        xt - delta,
         yt
     ];
 };
@@ -147,7 +165,7 @@ const modifyFromEndpoint = (edge: GraphEdge, xf: number, yf: number): void => {
     if(!edge.p) return;
     edge.p[0] = xf;
     edge.p[1] = yf;
-    const delta = edge.p[2] <= xf ? 200 : (edge.p[2]-xf)/3;
+    const delta = xDelta(xf, edge.p[2]);
     edge.p[4] = xf + delta;
     edge.p[5] = yf;
     edge.p[6] = edge.p[2] - delta;
@@ -165,7 +183,7 @@ const modifyToEndpoint = (edge: GraphEdge, xt: number, yt: number): void => {
     if(!edge.p) return;
     edge.p[2] = xt;
     edge.p[3] = yt;
-    const delta = xt <= edge.p[0] ? 200 : (xt-edge.p[0])/3;
+    const delta = xDelta(edge.p[0], xt);
     edge.p[4] = edge.p[0] + delta;
     edge.p[6] = xt - delta;
     edge.p[7] = yt;
@@ -174,26 +192,35 @@ const modifyToEndpoint = (edge: GraphEdge, xt: number, yt: number): void => {
 // React to input data change
 watchEffect(() => {
 
+    const nodeMap = new Map<string, number>();
+
+    let i = 0;
     for(const node of nodes.value) {
         node.size = {w: 8*(node.label.length+10), h: 50};
         node.selected = false;
+        nodeMap.set(node.id, i);
+        ++i;
     }
 
     for(const edge of edges.value) {
-        edge.p = [0, 0, 0, 0, 0, 0, 0, 0];
+        const nodeFrom = nodeMap.get(edge.fromId);
+        if(nodeFrom === undefined) continue;
+        const nodeTo = nodeMap.get(edge.toId);
+        if(nodeTo === undefined) continue;
+        edge.p = computeEdgeEndpoints(
+                            {x: nodes.value[nodeFrom].position.x+nodes.value[nodeFrom].size!.w+26,
+                            y: nodes.value[nodeFrom].position.y+25},
+                            {x: nodes.value[nodeTo].position.x+6,
+                            y: nodes.value[nodeTo].position.y+25});
     }
 
     setTimeout(() => {
 
-        const nodeMap = new Map<string, number>();
-
-        const t = svg!.querySelectorAll("text");
-        let i = 0;
+        const t = svg!.querySelectorAll("text.plain-text");
+        i = 0;
         for(const n of t) {
             const len = Math.ceil(n.getBoundingClientRect().width);
             nodes.value[i].size!.w = len+10;
-
-            nodeMap.set(nodes.value[i].id, i);
             ++i;
         }
 
@@ -211,64 +238,8 @@ watchEffect(() => {
         }
     }, 100);
 
-    if(!dragging && !movingNode) resetGraphView(false);
+    if(currentOperation.value === MouseOperation.idle) resetGraphView(false);
 });
-
-// > Mouse on the background
-/**
- * Start clicking on the background
- *
- * @param event - Mouse event
- */
-const mousedown = (event: MouseEvent): void => {
-
-    for(const node of nodes.value) {
-
-        node.selected = false;
-    }
-    dontDelete.value = false;
-
-    if(event.button !== 0) return;
-    dragging = true;
-    startX = event.clientX;
-    startY = event.clientY;
-    vbX = bX.value;
-    vbY = bY.value;
-    showPanel.value = false;
-
-    if(svg) svg.style.cursor = "grabbing";
-};
-
-/**
- * End mouse movement
- */
-const mouseup = (): void => {
-
-    dragging = false;
-    movingNode = false;
-    if(svg) svg.style.cursor = "grab";
-};
-
-/**
- * Drag the mouse on the background
- *
- * @param event - Mouse event
- */
-const mousemove = (event: MouseEvent): void => {
-
-    if(!dragging) return;
-    const deltaX = event.clientX - startX;
-    const deltaY = event.clientY - startY;
-    if(Math.abs(deltaX) < TOL && Math.abs(deltaY) < TOL) return;
-
-    // Convert screen pixels to SVG units (matters once you zoom)
-    const scale = bW.value / svg!.clientWidth;
-    bX.value = vbX - deltaX * scale;
-    bY.value = vbY - deltaY * scale;
-
-    if(bX.value < 0) bX.value = 0;
-    if(bY.value < 0) bY.value = 0;
-};
 
 /**
  * Zoom using the wheel
@@ -347,7 +318,119 @@ const handleDrop = (event: DragEvent): void => {
     nodes.value.push(node);
 };
 
-// > Operations on a node
+// > Mouse operations
+
+// >> On the background/global
+/**
+ * Start clicking on the background
+ *
+ * @param event - Mouse event
+ */
+const mousedown = (event: MouseEvent): void => {
+
+    for(const node of nodes.value) node.selected = false;
+    dontDelete.value = false;
+
+    if(event.button !== 0) return;
+    currentOperation.value = MouseOperation.background;
+    startX.value = event.clientX;
+    startY.value = event.clientY;
+    vbX = bX.value;
+    vbY = bY.value;
+    showPanel.value = false;
+
+    if(svg) svg.style.cursor = "grabbing";
+};
+
+/**
+ * End mouse movement
+ */
+const mouseup = (): void => {
+
+    currentOperation.value = MouseOperation.idle;
+    if(svg) svg.style.cursor = "grab";
+};
+
+let previousX = 0;
+let previousY = 0;
+
+/**
+ * Drag the mouse on the background
+ *
+ * @param event - Mouse event
+ */
+const mousemove = (event: MouseEvent): void => {
+
+    const deltaX = event.clientX - startX.value;
+    const deltaY = event.clientY - startY.value;
+
+    // const deltaX = event.clientX - previousX;
+    // const deltaY = event.clientY - previousY;
+    // previousX = event.clientX;
+    // previousY = event.clientY;
+
+    if(Math.abs(deltaX) < TOL && Math.abs(deltaY) < TOL) return;
+
+    switch(currentOperation.value) {
+
+        case MouseOperation.idle:
+            return;
+
+        case MouseOperation.background: {
+            // Convert screen pixels to SVG units (matters once you zoom)
+            const scale = bW.value / svg!.clientWidth;
+            bX.value = vbX - deltaX * scale;
+            bY.value = vbY - deltaY * scale;
+
+            if(bX.value < 0) bX.value = 0;
+            if(bY.value < 0) bY.value = 0;
+
+            break;
+        }
+        case MouseOperation.node: {
+
+            // eslint-disable-next-line unicorn/prefer-simple-condition-first
+            if(currentOperation.value !== MouseOperation.node || !nodeSelected || event.button !== 0) return;
+            startX.value = event.clientX;
+            startY.value = event.clientY;
+
+            nodeSelected.position.x += Math.round(deltaX*nodeMoveScale);
+            nodeSelected.position.y += Math.round(deltaY*nodeMoveScale);
+
+            if(nodeSelected.position.x < 0) nodeSelected.position.x = 0;
+            if(nodeSelected.position.y < 0) nodeSelected.position.y = 0;
+
+            // Move edge entering the node if present
+            if(edgeIn >= 0) {
+                const xf = nodeSelected.position.x+6;
+                const yf = nodeSelected.position.y+25;
+                modifyToEndpoint(edges.value[edgeIn], xf, yf);
+            }
+
+            // Move edges exiting the node if present
+            if(edgeOut.length === 0) return;
+            const xt = nodeSelected.position.x+nodeSelected.size!.w+26;
+            const yt = nodeSelected.position.y+25;
+            for(const idx of edgeOut) {
+
+                modifyFromEndpoint(edges.value[idx], xt, yt);
+            }
+            break;
+        }
+        case MouseOperation.port: {
+
+            const dX = event.clientX - previousX;
+            const dY = event.clientY - previousY;
+            previousX = event.clientX;
+            previousY = event.clientY;
+            endX.value = Math.round(endX.value+dX*nodeMoveScale);
+            endY.value = Math.round(endY.value+dY*nodeMoveScale);
+            break;
+        }
+    }
+};
+
+// >> Operations on a node
 /**
  * Select a node by clicking
  *
@@ -393,47 +476,10 @@ const selectNode = (event: MouseEvent, id: string): void => {
         }
     }
 
-    startX = event.clientX;
-    startY = event.clientY;
-    movingNode = true;
+    startX.value = event.clientX;
+    startY.value = event.clientY;
+    currentOperation.value = MouseOperation.node;
     nodeMoveScale = bW.value / svg!.clientWidth;
-};
-
-/**
- * Drag the selected node
- *
- * @param event - Mouse event
- */
-const moveNode = (event: MouseEvent): void => {
-
-    if(!movingNode || !nodeSelected || event.button !== 0) return;
-    const deltaX = event.clientX - startX;
-    const deltaY = event.clientY - startY;
-    startX = event.clientX;
-    startY = event.clientY;
-    if(Math.abs(deltaX) < 2 && Math.abs(deltaY) < 2) return;
-
-    nodeSelected.position.x += Math.round(deltaX*nodeMoveScale);
-    nodeSelected.position.y += Math.round(deltaY*nodeMoveScale);
-
-    if(nodeSelected.position.x < 0) nodeSelected.position.x = 0;
-    if(nodeSelected.position.y < 0) nodeSelected.position.y = 0;
-
-    // Move edge entering the node if present
-    if(edgeIn >= 0) {
-        const xf = nodeSelected.position.x+6;
-        const yf = nodeSelected.position.y+25;
-        modifyToEndpoint(edges.value[edgeIn], xf, yf);
-    }
-
-    // Move edges exiting the node if present
-    if(edgeOut.length === 0) return;
-    const xt = nodeSelected.position.x+nodeSelected.size!.w+26;
-    const yt = nodeSelected.position.y+25;
-    for(const idx of edgeOut) {
-
-        modifyFromEndpoint(edges.value[idx], xt, yt);
-    }
 };
 
 /**
@@ -441,11 +487,14 @@ const moveNode = (event: MouseEvent): void => {
  */
 const releaseNode = (): void => {
 
-    movingNode = false;
-    nodeSelected = undefined;
+    currentOperation.value = MouseOperation.idle;
 
-    if(edgeIn >= 0 || edgeOut.length > 0) emit("change");
+    emit("change");
 };
+
+// >> Drawing/deleting the edges
+let startId = "";
+let startInPort = false;
 
 /**
  * Click of a node port
@@ -453,17 +502,84 @@ const releaseNode = (): void => {
  * @param id - Id of the node
  * @param isInput - True if the port selected is a node input
  */
-const selectPort = (id: string, isInput: boolean): void => {
+const selectPort = (event: MouseEvent, id: string, isInput: boolean): void => {
 
+    nodeMoveScale = bW.value / svg!.clientWidth;
+    currentOperation.value = MouseOperation.port;
     for(const node of nodes.value) {
         if(node.id === id) {
-            console.log("Port", isInput ? "input" : "output", "on node", id);
+
+            startInPort = isInput;
+            startId = id;
+
+            startX.value = node.position.x+(isInput ? 6 : node.size!.w+26);
+            startY.value = node.position.y+25;
+            previousX = event.clientX;
+            previousY = event.clientY;
+            endX.value = startX.value;
+            endY.value = startY.value;
             break;
         }
     }
 };
 
-// TBD Add drawing the edge
+/**
+ * Release on a node port
+ *
+ * @param id - Id of the node at the end of the connection
+ * @param isInput - True if the port selected is a node input
+ */
+const releasePort = (id: string, isInput: boolean): void => {
+
+    currentOperation.value = MouseOperation.idle;
+
+    // Do not connect input to input or output to output
+    if(startInPort === isInput) return;
+
+    for(const node of nodes.value) {
+        if(node.id === id) {
+
+            endX.value = node.position.x+(isInput ? 6 : node.size!.w+26);
+            endY.value = node.position.y+25;
+
+            let idx = 0;
+            let found = false;
+            for(const edge of edges.value) {
+                if((edge.fromId === startId && edge.toId === id) ||
+                   (edge.fromId === id && edge.toId === startId)) {
+                    found = true;
+                    break;
+                }
+                ++idx;
+            }
+            if(found) {
+                edges.value.splice(idx, 1);
+            }
+            else {
+                let fromId;
+                let toId;
+                let portFrom;
+                let portTo;
+                if(startInPort) {
+                    fromId = id;
+                    toId = startId;
+                    portTo = {x: startX.value, y: startY.value};
+                    portFrom = {x: endX.value, y: endY.value};
+                }
+                else {
+                    fromId = startId;
+                    toId = id;
+                    portFrom = {x: startX.value, y: startY.value};
+                    portTo = {x: endX.value, y: endY.value};
+                }
+                const p = computeEdgeEndpoints(portFrom, portTo);
+                edges.value.push({fromId, toId, p});
+            }
+
+            break;
+        }
+    }
+};
 
 /**
  * Show a popup with the node description
@@ -483,6 +599,7 @@ const contextMenu = (event: MouseEvent, node: GraphNode): void => {
     nodeSelected = node;
 
     showPanel.value = true;
+    currentOperation.value = MouseOperation.idle;
 };
 
 /**
@@ -540,7 +657,6 @@ const confirmDeletion = (id: string | undefined): void => {
     showConfirm.value = false;
 };
 
-
 /**
  * Update node label on the graph
  *
@@ -554,7 +670,6 @@ const updateLabel = (label: string): void => {
         if(node.id === nodeSelected.id) {
             node.label = label;
             emit("change");
-            // TBD moving links
             break;
         }
     }
@@ -564,30 +679,31 @@ const updateLabel = (label: string): void => {
 
 
 <template>
-<svg :width="SVG_WIDTH" :height="SVG_HEIGHT" x="0" y="0" :viewBox class="svg"
-     xmlns="http://www.w3.org/2000/svg"
+<svg :width="SVG_WIDTH" :height="SVG_HEIGHT" x="0" y="0" :viewBox
+     xmlns="http://www.w3.org/2000/svg" class="svg"
      @dragover.prevent="handleDragOver" @drop="handleDrop"
      @mousedown.prevent.stop="mousedown" @mouseup="mouseup"
      @mousemove.prevent.stop="mousemove" @wheel.prevent="zoom">
   <defs>
 		<!-- Arrow -->
 		<marker id="arrow" markerWidth="6" markerHeight="4" refX="4" refY="2"
-		 		orient="auto" markerUnits="strokeWidth">
+		 		    orient="auto" markerUnits="strokeWidth">
 			<polygon points="0,0 0,4 6,2" :fill="edgesColor"/>
 		</marker>
 	</defs>
   <svg v-for="node of nodes" :id="node.id" :key="node.id" class="node"
-       :x="node.position.x" :y="node.position.y"
+       :x="node.position.x" :y="node.position.y">
+	  <rect x="6" y="0" :fill="node.selected ? '#E6E600' : '#00FF40'"
+		  :width="node.size!.w+20" :height="node.size!.h" rx="5" ry="5" class="node"
        @contextmenu="contextMenu($event, node)"
-       @mousedown.prevent.stop.capture="selectNode($event, node.id)"
-       @mousemove.prevent.stop.capture="moveNode"
-       @mouseup="releaseNode">
-		<rect x="6" y="0" :fill="node.selected ? '#E6E600' : '#00FF40'"
-				:width="node.size!.w+20" :height="node.size!.h" rx="5" ry="5" class="node"/>
+       @mousedown.stop="selectNode($event, node.id)"
+       @mouseup="releaseNode"/>
     <circle v-if="node.hasInput" cx="6" cy="25" r="5" class="port"
-            @mousedown.stop="selectPort(node.id, true)"/>
+            @mousedown.stop="selectPort($event, node.id, true)"
+            @mouseup.stop="releasePort(node.id, true)"/>
     <circle v-if="node.hasOutput" :cx="node.size!.w+26" cy="25" r="5" class="port"
-            @mousedown.stop="selectPort(node.id, false)"/>
+            @mousedown.stop="selectPort($event, node.id, false)"
+            @mouseup.stop="releasePort(node.id, true)"/>
     <text x="16" y="30" class="plain-text">{{ node.label }}</text>
   </svg>
   <svg v-for="edge of edges" :key="`${edge.fromId}${edge.toId}`" class="edge">
@@ -596,6 +712,9 @@ const updateLabel = (label: string): void => {
         style="stroke-width: 2; stroke-linecap: butt; fill: none; stroke-opacity: 0.7;"
         marker-end="url(#arrow)" pointer-events="none" vector-effect="non-scaling-stroke"/>
 	</svg>
+  <svg v-if="currentOperation === MouseOperation.port">
+    <line :x1="startX" :y1="startY" :x2="endX" :y2="endY" stroke="red" />
+  </svg>
 </svg>
 
 <v-menu v-if="nodeSelected!==undefined" :modelValue="showPanel" :target="[xPanel, yPanel]" width="350" location="top"
@@ -644,7 +763,9 @@ const updateLabel = (label: string): void => {
 .plain-text {
   font-size: 1.1rem;
   stroke: #077203;
-  cursor: pointer;
+  cursor: move;
+  pointer-events: none;
+  user-select: none;
 }
 
 .port {
@@ -661,7 +782,6 @@ const updateLabel = (label: string): void => {
 }
 
 .node {
-  cursor: pointer;
-  /* stroke: black; */
+  cursor: move;
 }
 </style>
