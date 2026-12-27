@@ -35,7 +35,7 @@
     "save/**"
   ],
   "ignoreUnresolvedImports": ["./vuetify/style/layers.css"],
-  "duplicates": {
+  "duplication": {
     // Hide pair-only clones; focus on widespread copy-paste
     // worth refactoring. Lower to 2 to report every duplicate pair.
     "minOccurrences": 3
@@ -48,7 +48,7 @@
     // ]
   },
   "rules": {
-    "unused-dependencies": "warn",
+    "unused-dependency": "warn",
     "private-type-leak": "off"
   }
 }
