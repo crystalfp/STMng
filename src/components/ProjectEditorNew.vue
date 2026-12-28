@@ -122,6 +122,8 @@ const prepareGraph = (projectInfo: ProjectInfo): void => {
             toId
         });
     }
+
+    resetView();
 };
 
 /**

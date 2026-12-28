@@ -42,6 +42,7 @@ let vbX = 0;
 let vbY = 0;
 
 const ZOOM_STEP = 1.1;
+const PAN_STEP = 100;
 
 const showPanel = ref(false);
 const xPanel = ref(0);
@@ -92,10 +93,8 @@ const emit = defineEmits<{change: []}>();
 
 /**
  * Reset view position and zoom
- *
- * @param resetScale - If true resets also the graph zoom
  */
-const resetGraphView = (resetScale=true): void => {
+const resetGraphView = (): void => {
 
     let xMin = Number.POSITIVE_INFINITY;
     let yMin = Number.POSITIVE_INFINITY;
@@ -110,7 +109,6 @@ const resetGraphView = (resetScale=true): void => {
     bY.value = yMin === Number.POSITIVE_INFINITY ? 0 : yMin-MARGIN;
     if(bX.value < 0) bX.value = 0;
     if(bY.value < 0) bY.value = 0;
-    if(!resetScale) return;
     bW.value = SVG_WIDTH;
     bH.value = SVG_HEIGHT;
 };
@@ -237,10 +235,9 @@ watchEffect(() => {
                                 y: nodes.value[nodeTo].position.y+25});
         }
     }, 100);
-
-    if(currentOperation.value === MouseOperation.idle) resetGraphView(false);
 });
 
+// > Wheel
 /**
  * Zoom using the wheel
  *
@@ -248,13 +245,35 @@ watchEffect(() => {
  */
 const zoom = (event: WheelEvent): void => {
 
-    if(event.deltaY > 0) {
-        bW.value = Math.round(bW.value*ZOOM_STEP);
-        bH.value = Math.round(bH.value*ZOOM_STEP);
+    if(event.ctrlKey) {
+        if(event.deltaY > 0) {
+            bW.value = Math.round(bW.value*ZOOM_STEP);
+            bH.value = Math.round(bH.value*ZOOM_STEP);
+        }
+        else {
+            bW.value = Math.round(bW.value/ZOOM_STEP);
+            bH.value = Math.round(bH.value/ZOOM_STEP);
+        }
+    }
+    else if(event.shiftKey) {
+        const scale = bW.value / svg!.clientWidth;
+        if(event.deltaY > 0) {
+            bY.value = Math.round(bY.value - PAN_STEP * scale);
+            if(bY.value < 0) bY.value = 0;
+        }
+        else {
+            bY.value = Math.round(bY.value + PAN_STEP * scale);
+        }
     }
     else {
-        bW.value = Math.round(bW.value/ZOOM_STEP);
-        bH.value = Math.round(bH.value/ZOOM_STEP);
+        const scale = bW.value / svg!.clientWidth;
+        if(event.deltaY > 0) {
+            bX.value = Math.round(bX.value - PAN_STEP * scale);
+            if(bX.value < 0) bX.value = 0;
+        }
+        else {
+            bX.value = Math.round(bX.value + PAN_STEP * scale);
+        }
     }
 };
 
@@ -389,8 +408,10 @@ const mousemove = (event: MouseEvent): void => {
         }
         case MouseOperation.node: {
 
-            // eslint-disable-next-line unicorn/prefer-simple-condition-first
-            if(currentOperation.value !== MouseOperation.node || !nodeSelected || event.button !== 0) return;
+            if(currentOperation.value !== MouseOperation.node ||
+               // eslint-disable-next-line unicorn/prefer-simple-condition-first
+               !nodeSelected ||
+               event.button !== 0) return;
             startX.value = event.clientX;
             startY.value = event.clientY;
 
@@ -534,7 +555,8 @@ const releasePort = (id: string, isInput: boolean): void => {
     currentOperation.value = MouseOperation.idle;
 
     // Do not connect input to input or output to output
-    if(startInPort === isInput) return;
+    // Do not connect output to input of the same node
+    if(startInPort === isInput || startId === id) return;
 
     for(const node of nodes.value) {
         if(node.id === id) {
@@ -543,18 +565,25 @@ const releasePort = (id: string, isInput: boolean): void => {
             endY.value = node.position.y+25;
 
             let idx = 0;
-            let found = false;
+            let edgeFound = false;
+            let alreadyConnected = false;
             for(const edge of edges.value) {
+                // If the edge is already there
                 if((edge.fromId === startId && edge.toId === id) ||
                    (edge.fromId === id && edge.toId === startId)) {
-                    found = true;
-                    break;
+                    edgeFound = true;
+                }
+                // Cannot connect more than one input
+                else if((isInput && edge.toId === id) ||
+                        (startInPort && edge.toId === startId)) {
+                    alreadyConnected = true;
                 }
                 ++idx;
             }
-            if(found) {
+            if(edgeFound) {
                 edges.value.splice(idx, 1);
             }
+            else if(alreadyConnected) return;
             else {
                 let fromId;
                 let toId;
@@ -576,6 +605,7 @@ const releasePort = (id: string, isInput: boolean): void => {
                 edges.value.push({fromId, toId, p});
             }
 
+            emit("change");
             break;
         }
     }
