@@ -27,7 +27,7 @@ To do:
   ☐ In Measures add number of bonds on the selected atom
   ☐ In computed bonds fix Poly mode (use mirrored internal atoms)
   ☐ Fix Aflow method for find similar
-  ☐ In Proj editor enable wheel for panning ↕ and ↔ in addition to zoom
+  ✔ In Proj editor enable wheel for panning ↕ and ↔ in addition to zoom @done(2026-12-28 07:53)
 
 Performance:
   ☐ Use web worker for heavy rendering <https://vueuse.org/core/useWebWorkerFn/> to unblock UI
