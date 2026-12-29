@@ -23,14 +23,14 @@
  * along with STMng. If not, see https://gnu.org/licenses/ .
  */
 import {measuringMethods} from "../fingerprint/DistanceMethods";
-import {fixTriangleInequalityViolations} from "../modules/FixTriangleInequality";
+import {DistanceMatrixBase, fixTriangleInequalityViolations} from "../modules/FixTriangleInequality";
 import type {StructureSetsAccumulator} from "./Accumulator";
 import type {StructureReduced} from "../fingerprint/Accumulator";
 
 /**
  * Distance matrix encapsulation
  */
-export class DistanceMatrix {
+export class DistanceMatrixForAnalysis extends DistanceMatrixBase {
 
 	private readonly size: number;
 	private readonly distanceMatrix: number[][];
@@ -42,6 +42,7 @@ export class DistanceMatrix {
 	 */
 	constructor(size: number) {
 
+		super();
 		this.size = size;
 		this.distanceMatrix = Array<number[]>(size);
 
@@ -136,9 +137,9 @@ export class DistanceMatrix {
 export const computeDistances = (accumulator: StructureSetsAccumulator,
 								 indices: number[],
 								 distanceMethod: number,
-								 fixTriangleInequality: boolean): DistanceMatrix => {
+								 fixTriangleInequality: boolean): DistanceMatrixForAnalysis => {
 
-	const distanceMatrix: DistanceMatrix = new DistanceMatrix(indices.length);
+	const distanceMatrix: DistanceMatrixForAnalysis = new DistanceMatrixForAnalysis(indices.length);
 	const n = indices.length;
 
 	for(let row=0; row < n-1; ++row) {

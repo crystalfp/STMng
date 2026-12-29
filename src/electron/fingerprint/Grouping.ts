@@ -24,7 +24,7 @@
  */
 import {groupingMethods} from "./GroupingMethods";
 import type {FingerprintsAccumulator} from "./Accumulator";
-import type {DistanceMatrix} from "./Distances";
+import type {DistanceMatrixForCfp} from "./Distances";
 
 /** List of methods names for the UI */
 export interface GroupingMethodName {
@@ -78,7 +78,7 @@ export class Grouping {
 	 * 						(1+addedMargin) is called "K".
 	 * @returns Count of groups found
 	 */
-	group(accumulator: FingerprintsAccumulator, distances: DistanceMatrix,
+	group(accumulator: FingerprintsAccumulator, distances: DistanceMatrixForCfp,
 		  groupingMethod: number, groupingThreshold: number, addedMargin: number): GroupingResults {
 
 		// How many structures selected
@@ -131,7 +131,7 @@ export class Grouping {
 	 * @param distances - The pair distance matrix
 	 * @returns The silhouette coefficient value for each structure (value from -1 to 1)
 	 */
-	computeSilhouetteCoefficients(distances: DistanceMatrix, enabled: boolean[]): number[] {
+	computeSilhouetteCoefficients(distances: DistanceMatrixForCfp, enabled: boolean[]): number[] {
 
 		// Number of points
 		const countStructures = this.structureGroup.length;

@@ -25,13 +25,13 @@
 import {measuringMethods} from "./DistanceMethods";
 import {MDS} from "../modules/NativeFunctions";
 import {TSNE} from "./TSNE";
-import {fixTriangleInequalityViolations} from "../modules/FixTriangleInequality";
+import {DistanceMatrixBase, fixTriangleInequalityViolations} from "../modules/FixTriangleInequality";
 import type {FingerprintsAccumulator} from "./Accumulator";
 
 /**
  * Matrix of distances between fingerprints
  */
-export class DistanceMatrix {
+export class DistanceMatrixForCfp extends DistanceMatrixBase {
 
     private readonly distanceMatrix: number[][] = [];
     private side = 0;
@@ -195,7 +195,7 @@ interface DistanceResult {
  */
 export class Distances {
 
-    private readonly distances = new DistanceMatrix();
+    private readonly distances = new DistanceMatrixForCfp();
     private projectedPoints: number[][] = [];
     private projectedPoints3D: number[][] = [];
     private cachedProjectedPoints = false;
@@ -219,7 +219,7 @@ export class Distances {
      *
      * @returns The distance matrix
      */
-    getDistanceMatrix(): DistanceMatrix {
+    getDistanceMatrix(): DistanceMatrixForCfp {
         return this.distances;
     }
 

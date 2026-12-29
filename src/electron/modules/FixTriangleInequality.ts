@@ -27,7 +27,7 @@
  * Needed methods for the input distance matrix
  * @notExported
  */
-abstract class DistanceMatrixBase {
+export abstract class DistanceMatrixBase {
     /**
      * Return the matrix side
      *

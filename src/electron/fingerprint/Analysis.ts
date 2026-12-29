@@ -23,7 +23,7 @@
  * along with STMng. If not, see https://gnu.org/licenses/ .
  */
 import {getCellVolume} from "./Helpers";
-import type {DistanceMatrix} from "./Distances";
+import type {DistanceMatrixForCfp} from "./Distances";
 import type {FingerprintsAccumulator} from "./Accumulator";
 
 /**
@@ -34,7 +34,7 @@ import type {FingerprintsAccumulator} from "./Accumulator";
  * @param binCount - Bin count for the histogram
  * @returns Array of (distance, count) pairs
  */
-export const methodDistancesHistogram = (distanceMatrix: DistanceMatrix,
+export const methodDistancesHistogram = (distanceMatrix: DistanceMatrixForCfp,
 										 enabled: boolean[],
 								   		 binCount: number): [distance: number, count: number][] => {
 
@@ -148,7 +148,7 @@ export const methodEnergiesHistogram = (energies: number[],
  */
 export const methodEnergyDistance = (energies: number[],
 									 enabled: boolean[],
-									 distanceMatrix: DistanceMatrix):
+									 distanceMatrix: DistanceMatrixForCfp):
 									 						[distance: number, energy: number][] => {
 
 	// Get minimum energy and index of the corresponding point
@@ -260,7 +260,7 @@ export const methodOrder = (accumulator: FingerprintsAccumulator,
  * @param row - Index of the fingerprint from which the distance should be computed
  * @returns List of (step, distance) pairs
  */
-export const methodDistances = (distanceMatrix: DistanceMatrix,
+export const methodDistances = (distanceMatrix: DistanceMatrixForCfp,
 								steps: number[],
 								enabled: boolean[],
 								row: number): [step: number, order: number][]  => {

@@ -24,8 +24,8 @@
  */
 import {HierarchicalSingleLinkageGrouping} from "../fingerprint/GroupingMethods";
 import type {StructureSetsAccumulator} from "./Accumulator";
-import type {DistanceMatrix} from "./ComputeDistances";
-import type {DistanceMatrix as DistanceMatrixFp} from "../fingerprint/Distances";
+import type {DistanceMatrixForAnalysis} from "./ComputeDistances";
+import type {DistanceMatrixForCfp} from "../fingerprint/Distances";
 
 /**
  * Puts enabled true to the lowest energy structure per group
@@ -38,7 +38,7 @@ import type {DistanceMatrix as DistanceMatrixFp} from "../fingerprint/Distances"
  */
 export const removeDuplicatePoints = (accumulator: StructureSetsAccumulator,
 									  indices: number[],
-                                      distances: DistanceMatrix,
+                                      distances: DistanceMatrixForAnalysis,
                                       threshold: number): number => {
 
 	const countStructures = indices.length;
@@ -46,7 +46,7 @@ export const removeDuplicatePoints = (accumulator: StructureSetsAccumulator,
     // Do the grouping
     const grouper = new HierarchicalSingleLinkageGrouping();
     const groups = grouper.doGrouping(countStructures,
-									  distances as unknown as DistanceMatrixFp,
+									  distances as unknown as DistanceMatrixForCfp,
 									  threshold);
     const countGroups = groups.length;
     if(countGroups === 0) {

@@ -46,6 +46,7 @@ interface Glyph {
 
 /**
  * KDtree class
+ * @remarks This class should be exported even if not used
  */
 export class KDTree {
 	/**

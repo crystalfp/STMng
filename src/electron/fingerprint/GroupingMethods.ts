@@ -22,7 +22,7 @@
  * You should have received a copy of the GNU General Public License
  * along with STMng. If not, see https://gnu.org/licenses/ .
  */
-import type {DistanceMatrix} from "./Distances";
+import type {DistanceMatrixForCfp} from "./Distances";
 
 /** Superclass of all grouping methods */
 abstract class GroupingMethod {
@@ -36,7 +36,7 @@ abstract class GroupingMethod {
      * @param margin - Number of structure over one to be considered for node linkage
      */
     abstract doGrouping(countStructures: number,
-                        distances: DistanceMatrix,
+                        distances: DistanceMatrixForCfp,
                         threshold: number,
                         margin: number): Set<number>[];
 
@@ -49,7 +49,7 @@ abstract class GroupingMethod {
      * @returns Connection matrix between structures
      */
     static sparsify(countStructures: number,
-                    distances: DistanceMatrix,
+                    distances: DistanceMatrixForCfp,
                     threshold: number): number[] {
 
         // The connection matrix between every structure
@@ -100,7 +100,7 @@ abstract class GroupingMethod {
 class PseudoSNNGrouping extends GroupingMethod {
 
     doGrouping(countStructures: number,
-               distances: DistanceMatrix,
+               distances: DistanceMatrixForCfp,
                threshold: number,
                margin: number): Set<number>[] {
 
@@ -207,10 +207,10 @@ abstract class HierarchicalGrouping extends GroupingMethod {
      * @param distances - Distance matrix
      * @returns Distance between the two groups
      */
-    protected abstract clusterDistance(idxi: number[], idxj: number[], distances: DistanceMatrix): number;
+    protected abstract clusterDistance(idxi: number[], idxj: number[], distances: DistanceMatrixForCfp): number;
 
     doGrouping(countStructures: number,
-               distances: DistanceMatrix,
+               distances: DistanceMatrixForCfp,
                threshold: number): Set<number>[] {
 
         // Initialize root (to point to all)
@@ -267,7 +267,7 @@ export class HierarchicalSingleLinkageGrouping extends HierarchicalGrouping {
      * @param distances - Distance matrix
      * @returns Distance between the two groups
      */
-    protected clusterDistance(idxi: number[], idxj: number[], distances: DistanceMatrix): number {
+    protected clusterDistance(idxi: number[], idxj: number[], distances: DistanceMatrixForCfp): number {
 
         const leni = idxi.length;
         const lenj = idxj.length;
@@ -300,7 +300,7 @@ class HierarchicalCompleteLinkageGrouping extends HierarchicalGrouping {
      * @param distances - Distance matrix
      * @returns Distance between the two groups
      */
-    protected clusterDistance(idxi: number[], idxj: number[], distances: DistanceMatrix): number {
+    protected clusterDistance(idxi: number[], idxj: number[], distances: DistanceMatrixForCfp): number {
 
         const leni = idxi.length;
         const lenj = idxj.length;
