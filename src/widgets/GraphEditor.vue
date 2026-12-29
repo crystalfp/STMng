@@ -50,7 +50,7 @@ const yPanel = ref(0);
 
 let nodeSelected: GraphNode | undefined;
 let nodeMoveScale = 1;
-let nodeIn: string;
+let nodeIn = "";
 
 let edgeIn: number;
 const edgeOut: number[] = [];
@@ -85,6 +85,15 @@ onMounted(() => {
 const dontDelete = ref(false);
 const showConfirm = ref(false);
 
+// Specific node measures
+const MARGIN_LEFT = 6;
+const PADDING_RIGHT = 26;
+const NODE_HEIGHT = 50;
+const HALF_HEIGHT = NODE_HEIGHT/2;
+const TEXT_BASE = HALF_HEIGHT+5;
+const TEXT_PADDING = 10;
+const GRAPH_MARGIN = 10;
+
 // > Get input properties and define change emit
 const nodes = defineModel<GraphNode[]>("nodes", {required: true});
 const edges = defineModel<GraphEdge[]>("edges", {required: true});
@@ -98,15 +107,14 @@ const resetGraphView = (): void => {
 
     let xMin = Number.POSITIVE_INFINITY;
     let yMin = Number.POSITIVE_INFINITY;
-    const MARGIN = 10;
 
     for(const node of nodes.value) {
 
         if(node.position.x < xMin) xMin = node.position.x;
         if(node.position.y < yMin) yMin = node.position.y;
     }
-    bX.value = xMin === Number.POSITIVE_INFINITY ? 0 : xMin-MARGIN;
-    bY.value = yMin === Number.POSITIVE_INFINITY ? 0 : yMin-MARGIN;
+    bX.value = xMin === Number.POSITIVE_INFINITY ? 0 : xMin-GRAPH_MARGIN;
+    bY.value = yMin === Number.POSITIVE_INFINITY ? 0 : yMin-GRAPH_MARGIN;
     if(bX.value < 0) bX.value = 0;
     if(bY.value < 0) bY.value = 0;
     bW.value = SVG_WIDTH;
@@ -194,7 +202,7 @@ watchEffect(() => {
 
     let i = 0;
     for(const node of nodes.value) {
-        node.size = {w: 8*(node.label.length+10), h: 50};
+        node.size = {w: 8*(node.label.length+TEXT_PADDING), h: NODE_HEIGHT};
         node.selected = false;
         nodeMap.set(node.id, i);
         ++i;
@@ -206,10 +214,10 @@ watchEffect(() => {
         const nodeTo = nodeMap.get(edge.toId);
         if(nodeTo === undefined) continue;
         edge.p = computeEdgeEndpoints(
-                            {x: nodes.value[nodeFrom].position.x+nodes.value[nodeFrom].size!.w+26,
-                            y: nodes.value[nodeFrom].position.y+25},
-                            {x: nodes.value[nodeTo].position.x+6,
-                            y: nodes.value[nodeTo].position.y+25});
+                            {x: nodes.value[nodeFrom].position.x+nodes.value[nodeFrom].size!.w+PADDING_RIGHT,
+                            y: nodes.value[nodeFrom].position.y+HALF_HEIGHT},
+                            {x: nodes.value[nodeTo].position.x+MARGIN_LEFT,
+                            y: nodes.value[nodeTo].position.y+HALF_HEIGHT});
     }
 
     setTimeout(() => {
@@ -218,7 +226,7 @@ watchEffect(() => {
         i = 0;
         for(const n of t) {
             const len = Math.ceil(n.getBoundingClientRect().width);
-            nodes.value[i].size!.w = len+10;
+            nodes.value[i].size!.w = len+TEXT_PADDING;
             ++i;
         }
 
@@ -229,10 +237,11 @@ watchEffect(() => {
             const nodeTo = nodeMap.get(edge.toId);
             if(nodeTo === undefined) continue;
             edge.p = computeEdgeEndpoints(
-                               {x: nodes.value[nodeFrom].position.x+nodes.value[nodeFrom].size!.w+26,
-                                y: nodes.value[nodeFrom].position.y+25},
-                               {x: nodes.value[nodeTo].position.x+6,
-                                y: nodes.value[nodeTo].position.y+25});
+                               {x: nodes.value[nodeFrom].position.x+
+                                   nodes.value[nodeFrom].size!.w+PADDING_RIGHT,
+                                y: nodes.value[nodeFrom].position.y+HALF_HEIGHT},
+                               {x: nodes.value[nodeTo].position.x+MARGIN_LEFT,
+                                y: nodes.value[nodeTo].position.y+HALF_HEIGHT});
         }
     }, 100);
 });
@@ -408,30 +417,28 @@ const mousemove = (event: MouseEvent): void => {
         }
         case MouseOperation.node: {
 
-            if(currentOperation.value !== MouseOperation.node ||
-               // eslint-disable-next-line unicorn/prefer-simple-condition-first
-               !nodeSelected ||
-               event.button !== 0) return;
+            if(!nodeSelected || event.button !== 0) return;
+
             startX.value = event.clientX;
             startY.value = event.clientY;
 
-            nodeSelected.position.x += Math.round(deltaX*nodeMoveScale);
-            nodeSelected.position.y += Math.round(deltaY*nodeMoveScale);
+            nodeSelected.position.x += deltaX*nodeMoveScale;
+            nodeSelected.position.y += deltaY*nodeMoveScale;
 
             if(nodeSelected.position.x < 0) nodeSelected.position.x = 0;
             if(nodeSelected.position.y < 0) nodeSelected.position.y = 0;
 
             // Move edge entering the node if present
             if(edgeIn >= 0) {
-                const xf = nodeSelected.position.x+6;
-                const yf = nodeSelected.position.y+25;
+                const xf = nodeSelected.position.x+MARGIN_LEFT;
+                const yf = nodeSelected.position.y+HALF_HEIGHT;
                 modifyToEndpoint(edges.value[edgeIn], xf, yf);
             }
 
             // Move edges exiting the node if present
             if(edgeOut.length === 0) return;
-            const xt = nodeSelected.position.x+nodeSelected.size!.w+26;
-            const yt = nodeSelected.position.y+25;
+            const xt = nodeSelected.position.x+nodeSelected.size!.w+PADDING_RIGHT;
+            const yt = nodeSelected.position.y+HALF_HEIGHT;
             for(const idx of edgeOut) {
 
                 modifyFromEndpoint(edges.value[idx], xt, yt);
@@ -444,8 +451,8 @@ const mousemove = (event: MouseEvent): void => {
             const dY = event.clientY - previousY;
             previousX = event.clientX;
             previousY = event.clientY;
-            endX.value = Math.round(endX.value+dX*nodeMoveScale);
-            endY.value = Math.round(endY.value+dY*nodeMoveScale);
+            endX.value += dX*nodeMoveScale;
+            endY.value += dY*nodeMoveScale;
             break;
         }
     }
@@ -533,8 +540,8 @@ const selectPort = (event: MouseEvent, id: string, isInput: boolean): void => {
             startInPort = isInput;
             startId = id;
 
-            startX.value = node.position.x+(isInput ? 6 : node.size!.w+26);
-            startY.value = node.position.y+25;
+            startX.value = node.position.x+(isInput ? MARGIN_LEFT : node.size!.w+PADDING_RIGHT);
+            startY.value = node.position.y+HALF_HEIGHT;
             previousX = event.clientX;
             previousY = event.clientY;
             endX.value = startX.value;
@@ -561,29 +568,29 @@ const releasePort = (id: string, isInput: boolean): void => {
     for(const node of nodes.value) {
         if(node.id === id) {
 
-            endX.value = node.position.x+(isInput ? 6 : node.size!.w+26);
-            endY.value = node.position.y+25;
+            endX.value = node.position.x+(isInput ? MARGIN_LEFT : node.size!.w+PADDING_RIGHT);
+            endY.value = node.position.y+HALF_HEIGHT;
 
             let idx = 0;
-            let edgeFound = false;
-            let alreadyConnected = false;
+            let edgeFound = -1;
+            let portFull = false;
             for(const edge of edges.value) {
                 // If the edge is already there
                 if((edge.fromId === startId && edge.toId === id) ||
                    (edge.fromId === id && edge.toId === startId)) {
-                    edgeFound = true;
+                    edgeFound = idx;
                 }
                 // Cannot connect more than one input
                 else if((isInput && edge.toId === id) ||
                         (startInPort && edge.toId === startId)) {
-                    alreadyConnected = true;
+                    portFull = true;
                 }
                 ++idx;
             }
-            if(edgeFound) {
-                edges.value.splice(idx, 1);
+            if(edgeFound >= 0) {
+                edges.value.splice(edgeFound, 1);
             }
-            else if(alreadyConnected) return;
+            else if(portFull) return;
             else {
                 let fromId;
                 let toId;
@@ -723,18 +730,18 @@ const updateLabel = (label: string): void => {
 	</defs>
   <svg v-for="node of nodes" :id="node.id" :key="node.id" class="node"
        :x="node.position.x" :y="node.position.y">
-	  <rect x="6" y="0" :fill="node.selected ? '#E6E600' : '#00FF40'"
+	  <rect :x="MARGIN_LEFT" y="0" :fill="node.selected ? '#E6E600' : '#00FF40'"
 		  :width="node.size!.w+20" :height="node.size!.h" rx="5" ry="5" class="node"
        @contextmenu="contextMenu($event, node)"
        @mousedown.stop="selectNode($event, node.id)"
        @mouseup="releaseNode"/>
-    <circle v-if="node.hasInput" cx="6" cy="25" r="5" class="port"
+    <circle v-if="node.hasInput" :cx="MARGIN_LEFT" :cy="HALF_HEIGHT" r="5" class="port"
             @mousedown.stop="selectPort($event, node.id, true)"
             @mouseup.stop="releasePort(node.id, true)"/>
-    <circle v-if="node.hasOutput" :cx="node.size!.w+26" cy="25" r="5" class="port"
+    <circle v-if="node.hasOutput" :cx="node.size!.w+PADDING_RIGHT" :cy="HALF_HEIGHT" r="5" class="port"
             @mousedown.stop="selectPort($event, node.id, false)"
             @mouseup.stop="releasePort(node.id, true)"/>
-    <text x="16" y="30" class="plain-text">{{ node.label }}</text>
+    <text x="16" :y="TEXT_BASE" class="plain-text">{{ node.label }}</text>
   </svg>
   <svg v-for="edge of edges" :key="`${edge.fromId}${edge.toId}`" class="edge">
     <path :d="edgePath(edge.p!)"

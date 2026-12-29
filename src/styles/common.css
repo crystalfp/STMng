@@ -137,7 +137,7 @@ html {
   align-items: center;
   max-width: 3000px !important;
   width: 100vw;
-  gap: 10px;
+  gap: 7px;
 }
 
 /* > Buttons in dialog with focus */
