@@ -142,9 +142,9 @@ export class EditStructure extends NodeCore {
 	 */
 	private channelOp(params: CtrlParams): CtrlParams {
 
-		type OpType = "Create" | "Delete" | "Change" | "Reset";
+		// type OpType = "Create" | "Delete" | "Change" | "Reset";
 
-		const op = params.action as OpType;
+		const op = params.action as string;
 		if(!op) return {status: "noop"};
 		if(op === "Create") {
 
@@ -215,7 +215,7 @@ export class EditStructure extends NodeCore {
 				this.outputStructure = structuredClone(this.inputStructure);
 				break;
 			}
-			default: return {error: `Invalid operation ${op as string}`};
+			default: return {error: `Invalid operation ${op}`};
 		}
 
 		this.toNextNode(this.outputStructure!);
