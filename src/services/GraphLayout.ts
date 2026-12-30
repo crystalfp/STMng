@@ -36,8 +36,13 @@ export class GraphLayout {
 
 		// Create the graph
 		const g = new graphlib.Graph({directed: true});
-		g.setGraph({rankdir: "LR", ranksep: 110, marginx: 10, marginy: 10})
-		 .setDefaultEdgeLabel(() => ({}));
+		g.setGraph({
+			rankdir: "LR",
+			ranksep: 110,
+			marginx: 10,
+			marginy: 10,
+			align: "UL"
+		}).setDefaultEdgeLabel(() => ({}));
 
 		for(const node of nodes.value) {
 			g.setNode(node.id, {label: node.label, width: node.size!.w, height: node.size!.h});

@@ -132,7 +132,7 @@ const portColor = computed(() => (props.theme === "light" ? "#FFF" : "#000"));
  * @param xf - X of starting node
  * @param xt - X of ending node
  */
-const xDelta = (xf: number, xt: number): number => (xt < xf+50 ? 200 : (xt-xf)/3);
+const xDelta = (xf: number, xt: number): number => (xt < xf+50 ? 200 : (xt-xf)/2);
 
 /**
  * Compute the Bezier spline connection parameters
