@@ -76,7 +76,7 @@
     "@vitejs/plugin-vue": "^6.1.2",
     "@zamiell/typedoc-plugin-not-exported": "^0.4.0",
     "dependency-cruiser": "^18.9.1",
-    "electron": "^45.8.2",
+    "electron": "^45.8.3",
     "electron-builder": "^26.18.0",
     "eslint": "^10.17.0",
     "eslint-formatter-codeframe": "^7.32.2",
