@@ -454,7 +454,7 @@ export class AnalyzeStructureSets extends NodeCore {
 				const structure = this.accumulator.getEntry(idx);
 				if(structure?.enabled) {
 					valid = true;
-					toOrder.push([structure.energy ?? 0, idx]);
+					toOrder.push([structure.energyPerAtom ?? 0, idx]);
 				}
 			}
 			if(!valid) continue;
@@ -484,7 +484,7 @@ export class AnalyzeStructureSets extends NodeCore {
 								`Distance from convex hull: ${structure.distance.toFixed(4)}`;
 
 				writeSync(fd, entryToPoscar(structure, comment));
-				writeSync(fde, `${structure.energy?.toFixed(6) ?? "0"}\n`);
+				writeSync(fde, `${structure.energyPerAtom?.toFixed(6) ?? "0"}\n`);
 			}
 			closeSync(fd);
 			closeSync(fde);
@@ -507,7 +507,7 @@ export class AnalyzeStructureSets extends NodeCore {
 		for(const entry of this.accumulator.iterateStructures()) {
 			++i;
 			if(!entry.enabled) continue;
-			const energy = entry.energy ?? 0;
+			const energy = entry.energyPerAtom ?? 0;
 			all.push([i, energy, entry.distance]);
 		}
 

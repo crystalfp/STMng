@@ -171,7 +171,7 @@
 <tr>
 	<td class="c1">Output file</td>
 	<td class="c2">file selector</td>
-	<td class="c3">If the “Consolidate output” toggle is set, the file selector selects the POSCAR file that will contains all the selections. The default filename is “composition-all.poscar”. If the structures have energies, a second file with same name and path but extension changed to “.energy” is created. The saved energies are per atom.</td>
+	<td class="c3">If the “Consolidate output” toggle is set, the file selector selects the POSCAR file that will contains all the selections. The default filename is <code>composition-all.poscar</code>. If the structures have energies, a second file with same name and path but extension changed to “<code>.energy</code>” is created. The saved energies are per atom.</td>
 </tr>
 <tr>
 	<td class="c1">Files saved</td>
@@ -183,13 +183,13 @@
 <p>The entries in the saved files are ordered as:</p>
 <dl>
 	<dt>For one file per composition</dt>
-	<dd>In each file the structures are ordered by increasing energy.</dd>
+	<dd>In each file the structures are ordered by increasing per atom energy.</dd>
 	<dt>For consolidated file</dt>
-	<dd>In the single file the structures are ordered by increasing distance from the convex hull and, if they have the same distance, by increasing energy.</dd>
+	<dd>In the single file the structures are ordered by increasing distance from the convex hull and, if they have the same distance, by increasing per atom energy.</dd>
 </dl>
 </div>
 <h3>Enthalpy transitions</h3>
-<p>The structure enthalpy increases with pressure this way: <i>H = E + PV</i>&ensp;where <i>H</i> is the enthalpy (eV), <i>E</i> the structure energy (eV), <i>P</i> the pressure (GPa) and <i>V</i> the cell volume (Å³).</p>
+<p>The structure enthalpy increases with pressure this way: <i>H = E + PV</i>&ensp;where <i>H</i>&ensp;is the enthalpy (eV), <i>E</i>&ensp;the structure energy (eV), <i>P</i>&ensp;the pressure (GPa) and <i>V</i>&ensp;the cell volume (Å³).</p>
 <p>The functionality finds the structures more stable when pressure increases and list them.</p>
 <p>The resulting enthalpy transition structures data table has the following columns:</p>
 <dl>
@@ -217,8 +217,7 @@
 <tr>
 	<td class="c1">Output file</td>
 	<td class="c2">file selector</td>
-	<td class="c3">The file selector selects the POSCAR file that will contains the transition structures. Then a second file with same name and path but extension changed to “.energy” is created with the structure energies per structure. In the step comment is listed the range of pressures for which the structure is the most stable one. In the file saved after computing the enthalpy transitions the entries are ordered by increasing transition pressure.</td>
-
+	<td class="c3">The file selector selects the POSCAR file that will contains the transition structures. Then a second file with same name and path but extension changed to “<code>.energy</code>” is created with the structure energies per structure. In the step comment is listed the range of pressures for which the structure is the most stable one. In the file saved after computing the enthalpy transitions the entries are ordered by increasing transition pressure.</td>
 </tr>
 </table>
 
