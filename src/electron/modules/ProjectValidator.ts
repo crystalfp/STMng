@@ -282,7 +282,7 @@ const checkCycles = (prj: Project): boolean => {
 
 	if(result.hasLoop) {
 
-		sendAlertToClient(`Cycle detected in nodes: ${result.loop!.join(", ")}`);
+		sendAlertToClient(`Cycle detected in project nodes: ${result.loop!.join(", ")}`);
 
 		return false;
 	}

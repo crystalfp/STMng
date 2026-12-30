@@ -457,9 +457,6 @@ class ProjectManager {
 			setProjectPath(filename);
 			sendProjectPath(filename);
 		}
-		else {
-			sendAlertToClient(`Project file "${filename}" is invalid`);
-		}
 		return loadedDefaultProject;
 	}
 
