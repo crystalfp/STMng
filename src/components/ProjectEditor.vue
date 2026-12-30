@@ -282,7 +282,8 @@ requestData(windowPath, (params: CtrlParams) => {
 });
 
 /** Capture and handle special keys (Escape, F1, F12) */
-handleSpecialKeys(windowPath);
+// Escape disabled because do not satisfy saving if modified
+handleSpecialKeys(windowPath, {escape: false});
 
 /**
  * Show a popup with the node description
@@ -328,40 +329,6 @@ const openHelp = (): void => {
 };
 
 const showConfirmNew = ref(false);
-
-// For node deletion
-const showConfirm = ref(false);
-const selectedLabel = ref("");
-
-/**
- * Confirmed deletion of the selected node
- */
-const confirmDeletion = (): void => {
-
-    // Close the dialog
-    showConfirm.value = false;
-/*
-    let found = false;
-    const last = graphFlow.length-1;
-    for(let idx = last; idx >= 0; --idx) {
-
-        if(selectedIds.has(graphFlow[idx].id)) {
-            graphFlow.splice(idx, 1);
-            projectModified.value = true;
-            showPanel.value = false;
-            found = true;
-        }
-    }
-    if(found) {
-        for(const node of graphFlow) {
-            if(selectedIds.has(node.in)) {
-                node.in = "";
-            }
-        }
-    }
-    selectedIds.clear();
-    */
-};
 
 /**
  * Confirm the creation of a new project
@@ -483,6 +450,7 @@ const reLayout = (): void => {
         gl.applySavedLayout(nodes);
         doLayout.value = true;
     }
+    resetView();
     projectModified.value = true;
 };
 
@@ -513,25 +481,17 @@ const reLayout = (): void => {
                      :theme @change="projectModified = true"/>
     </div>
     <div class="bb button-strip">
-      <v-btn @click="reLayout">{{ doLayout ? "Layout" : "Undo layout" }}</v-btn>
+      <v-btn :disabled="nodes.length < 2" @click="reLayout">
+             {{ doLayout ? "Layout" : "Undo layout" }}</v-btn>
       <v-btn class="mr-4" @click="resetView">Reset view</v-btn>
       <v-btn @click="confirmNewProject">New project</v-btn>
       <v-btn :disabled="!projectModified || currentProjectPath===''"
-            @click="saveProjectGraph(false)">Save</v-btn>
-      <v-btn class="mr-4" :disabled="!projectModified" @click="saveProjectGraph(true)">Save as…</v-btn>
+             @click="saveProjectGraph(false)">Save</v-btn>
+      <v-btn class="mr-4" :disabled="!projectModified"
+             @click="saveProjectGraph(true)">Save as…</v-btn>
       <v-btn v-focus class="mr-2" @click="tryToExit">Close</v-btn>
     </div>
   </div>
-
-  <v-dialog v-model="showConfirm">
-  <v-card title="Confirm deletion" :text='`Do you want to remove the ${selectedLabel}?`'
-          class="mx-auto no-select focus-visible-buttons" elevation="16" max-width="500">
-    <v-card-actions>
-        <v-btn v-focus @click="showConfirm=false">Dismiss</v-btn>
-        <v-btn @click="confirmDeletion">Delete selection</v-btn>
-    </v-card-actions>
-  </v-card>
-</v-dialog>
 
 <v-dialog v-model="showConfirmExit">
   <v-card title="Confirm editor close" text="Project modified. Do you want to save it?"

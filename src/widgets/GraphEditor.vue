@@ -124,6 +124,7 @@ watch(() => props.resetView, () => resetGraphView());
 
 // Change edges color when changing theme
 const edgesColor = computed(() => (props.theme === "light" ? "#6A6A6A" : "#C4C4C4"));
+const portColor = computed(() => (props.theme === "light" ? "#FFF" : "#000"));
 
 /**
  * Compute horizontal delta between two ports
@@ -722,32 +723,32 @@ const updateLabel = (label: string): void => {
      @mousedown.prevent.stop="mousedown" @mouseup="mouseup"
      @mousemove.prevent.stop="mousemove" @wheel.prevent="zoom">
   <defs>
-		<!-- Arrow -->
-		<marker id="arrow" markerWidth="6" markerHeight="4" refX="4" refY="2"
+		<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3"
 		 		    orient="auto" markerUnits="strokeWidth">
-			<polygon points="0,0 0,4 6,2" :fill="edgesColor"/>
+			<polygon points="0,0 0,6 8,3" :fill="edgesColor"/>
 		</marker>
 	</defs>
   <svg v-for="node of nodes" :id="node.id" :key="node.id" class="node"
        :x="node.position.x" :y="node.position.y">
 	  <rect :x="MARGIN_LEFT" y="0" :fill="node.selected ? '#E6E600' : '#00FF40'"
-		  :width="node.size!.w+20" :height="node.size!.h" rx="5" ry="5" class="node"
-       @contextmenu="contextMenu($event, node)"
-       @mousedown.stop="selectNode($event, node.id)"
-       @mouseup="releaseNode"/>
-    <circle v-if="node.hasInput" :cx="MARGIN_LEFT" :cy="HALF_HEIGHT" r="5" class="port"
+		  :width="node.size!.w+2*TEXT_PADDING" :height="node.size!.h"
+          rx="5" ry="5" class="node"
+          @contextmenu="contextMenu($event, node)"
+          @mousedown.stop="selectNode($event, node.id)"
+          @mouseup="releaseNode"/>
+    <circle v-if="node.hasInput" :cx="MARGIN_LEFT" :cy="HALF_HEIGHT"
+            r="5" class="port" :fill="portColor"
             @mousedown.stop="selectPort($event, node.id, true)"
             @mouseup.stop="releasePort(node.id, true)"/>
-    <circle v-if="node.hasOutput" :cx="node.size!.w+PADDING_RIGHT" :cy="HALF_HEIGHT" r="5" class="port"
+    <circle v-if="node.hasOutput" :cx="node.size!.w+PADDING_RIGHT" :cy="HALF_HEIGHT"
+            r="5" class="port" :fill="portColor"
             @mousedown.stop="selectPort($event, node.id, false)"
             @mouseup.stop="releasePort(node.id, true)"/>
-    <text x="16" :y="TEXT_BASE" class="plain-text">{{ node.label }}</text>
+    <text :x="MARGIN_LEFT+TEXT_PADDING" :y="TEXT_BASE" class="plain-text">{{ node.label }}</text>
   </svg>
   <svg v-for="edge of edges" :key="`${edge.fromId}${edge.toId}`" class="edge">
-    <path :d="edgePath(edge.p!)"
-        :stroke="edgesColor"
-        style="stroke-width: 2; stroke-linecap: butt; fill: none; stroke-opacity: 0.7;"
-        marker-end="url(#arrow)" pointer-events="none" vector-effect="non-scaling-stroke"/>
+    <path :d="edgePath(edge.p!)" :stroke="edgesColor" class="path"
+          marker-end="url(#arrow)" vector-effect="non-scaling-stroke"/>
 	</svg>
   <svg v-if="currentOperation === MouseOperation.port">
     <line :x1="startX" :y1="startY" :x2="endX" :y2="endY" stroke="red" />
@@ -765,7 +766,7 @@ const updateLabel = (label: string): void => {
               <td><v-text-field v-model.trim="nodeSelected!.label" :hide-details="true"
                     density="compact" @update:modelValue="updateLabel"/></td></tr>
           <tr><td>Node type:</td><td>{{ nodeSelected!.type }}</td></tr>
-          <tr><td>Input from:</td><td>{{ nodeIn }}</td></tr>
+          <tr v-if="nodeIn!==''"><td>Input from:</td><td>{{ nodeIn }}</td></tr>
           <tr><td>Graphics:</td><td>{{ nodeSelected!.graphic }}</td></tr>
         </tbody>
       </table>
@@ -799,7 +800,6 @@ const updateLabel = (label: string): void => {
 
 .plain-text {
   font-size: 1.1rem;
-  stroke: #077203;
   cursor: move;
   pointer-events: none;
   user-select: none;
@@ -808,17 +808,26 @@ const updateLabel = (label: string): void => {
 .port {
   stroke: #00FF40;
   stroke-width: 2px;
-  fill: #121212;
   cursor: crosshair;
 }
 
 .panel {
   overflow: hidden auto;
-  padding: 0 !important;
-  color: white;
+}
+
+.panel tr {
+  line-height: 2rem;
 }
 
 .node {
   cursor: move;
+}
+
+.path {
+  stroke-width: 2;
+  stroke-linecap: butt;
+  fill: none;
+  stroke-opacity: 0.7;
+  pointer-events: none;
 }
 </style>
