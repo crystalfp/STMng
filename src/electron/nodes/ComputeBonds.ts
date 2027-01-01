@@ -66,6 +66,7 @@ export class ComputeBonds extends NodeCore {
 	private addType: AddKind[]      = [];
 	private enlargementKind         = "neighbors";
 	private readonly bondsList      = new Map<number, number[]>();
+	private readonly replicatedIdx: number[] = [];
 
 	private readonly channels: ChannelDefinition[] = [
 		{name: "init",		type: "invoke",	callback: this.channelInit.bind(this)},
@@ -188,6 +189,8 @@ export class ComputeBonds extends NodeCore {
 
 		// The first atoms are the ones inside the unit cell
 		this.addType = Array<AddKind>(natoms).fill(AddType.inside);
+		this.replicatedIdx.length = 0;
+		for(let i=0; i < natoms; ++i) this.replicatedIdx.push(i);
 
 		// Add adjacent atoms (don't use for...of)
 		for(let i=0; i < natoms; ++i) {
@@ -207,6 +210,7 @@ export class ComputeBonds extends NodeCore {
 					]
 				});
 				this.addType.push(AddType.outside);
+				this.replicatedIdx.push(i);
 			}
 		}
 
@@ -254,6 +258,7 @@ export class ComputeBonds extends NodeCore {
 			if(this.addType[i] === AddType.removed) {
 				this.addType.splice(i, 1);
 				outAtoms.splice(i, 1);
+				this.replicatedIdx.splice(i, 1);
 			}
 		}
 
@@ -328,55 +333,27 @@ export class ComputeBonds extends NodeCore {
 		// Add atoms that bond to internal atoms
 		this.markConnectedTo(AddType.inside, AddType.outside, AddType.added);
 
-		// Add atoms that bond to the newly added ones
-		this.markConnectedTo(AddType.added, AddType.outside, AddType.added2);
+		const len = this.addType.length;
+		for(let i=0; i < len; ++i) {
+			if(this.addType[i] !== AddType.added) continue;
+			// console.log("-----", i, "->", this.replicatedIdx[i]);
 
-		// this.dump();
+			const base = this.replicatedIdx[i];
+			const connected = this.bondsList.get(base);
+			if(!connected) continue;
 
-		// For each atoms 2nd level of connection
-		for(const [center, connected] of this.bondsList) {
-
-			if(this.addType[center] !== AddType.added2) continue;
-			// if(this.addType[center] !== AddType.added &&
-			//    this.addType[center] !== AddType.added2) continue;
-
-			// let i1 = 0;
-			let a1 = 0;
-			let a2 = 0;
+			const own = new Set<number>();
 			for(const idx of connected) {
-
-				switch(this.addType[idx]) {
-				case AddType.added:
-					++a1;
-					break;
-				case AddType.added2:
-					++a2;
-					break;
-				case AddType.inside:
-					// ++i1;
-					break;
-				case AddType.outside:
-					break;
-				case AddType.removed:
-					break;
-				}
+				// console.log("EXT", idx, this.addType[idx], this.replicatedIdx[idx]);
+				own.add(this.replicatedIdx[idx]);
 			}
 
-			// if(a2 === 2 && a1 === 1) this.addType[center] = AddType.outside;
-			if((a2 === 2 && a1 === 1) ||
-			   (a2 === 1 && a1 === 2)) this.addType[center] = AddType.outside;
-			// if((a2 === 2 && a1 === 1) ||
-			//    (a2 === 1 && a1 === 2) ||
-			//    (i1 === 1 && a2 === 2 && this.addType[center] === AddType.added)) this.addType[center] = AddType.outside;
-
-			// else if(i1 === 1 && a2 === 2 && this.addType[center] === AddType.added) {
-			// 	this.addType[center] = AddType.outside;
-			// 	for(const idx of connected) {
-			// 		if(this.addType[idx] === AddType.added2) {
-			// 			this.addType[center] = AddType.outside;
-			// 		}
-			// 	}
-			// }
+			const ownConnected = this.bondsList.get(i);
+			if(!ownConnected) continue;
+			for(const idx of ownConnected) {
+				// console.log("OWN", idx, this.addType[idx], this.replicatedIdx[idx]);
+				if(own.has(this.replicatedIdx[idx])) this.addType[idx] = AddType.added2;
+			}
 		}
 	}
 

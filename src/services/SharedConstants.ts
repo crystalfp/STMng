@@ -80,7 +80,7 @@ export const BondType = {
 
 /** Atoms add type */
 export const AddType = {
-	/** Atom not added (used only inside ComputeBonds) */
+	/** Duplicated atom to be removed (used only inside ComputeBonds) */
 	removed: -1,
 	/** Atom in unit cell */
 	inside:   1,
@@ -118,4 +118,4 @@ export const order3 = [
 	3, 15,
 	6, 18,
 	9, 21
-];
+] as const;
