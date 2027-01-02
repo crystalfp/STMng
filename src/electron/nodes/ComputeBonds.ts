@@ -333,11 +333,12 @@ export class ComputeBonds extends NodeCore {
 		// Add atoms that bond to internal atoms
 		this.markConnectedTo(AddType.inside, AddType.outside, AddType.added);
 
+		// For each of these added atoms
 		const len = this.addType.length;
 		for(let i=0; i < len; ++i) {
 			if(this.addType[i] !== AddType.added) continue;
-			// console.log("-----", i, "->", this.replicatedIdx[i]);
 
+			// List the connected atoms of its atoms inside the unit cell
 			const base = this.replicatedIdx[i];
 			const connected = this.bondsList.get(base);
 			if(!connected) continue;
@@ -348,11 +349,29 @@ export class ComputeBonds extends NodeCore {
 				own.add(this.replicatedIdx[idx]);
 			}
 
+			// Mark the replicated connected atoms
 			const ownConnected = this.bondsList.get(i);
 			if(!ownConnected) continue;
 			for(const idx of ownConnected) {
 				// console.log("OWN", idx, this.addType[idx], this.replicatedIdx[idx]);
 				if(own.has(this.replicatedIdx[idx])) this.addType[idx] = AddType.added2;
+			}
+		}
+
+		// Find incomplete polyhedra and complete them
+		const MIN_VERTICES_COUNT = 4;
+		for(let i=0; i < len; ++i) {
+			if(this.addType[i] !== AddType.added && this.addType[i] !== AddType.added2) continue;
+			const connected = this.bondsList.get(i);
+			if(!connected || connected.length < MIN_VERTICES_COUNT) continue;
+			let count = 0;
+			for(const idx of connected) {
+				if(this.addType[idx] !== AddType.outside) ++count;
+			}
+			if(count > 0) {
+				for(const idx of connected) {
+					if(this.addType[idx] === AddType.outside) this.addType[idx] = AddType.added2;
+				}
 			}
 		}
 	}
