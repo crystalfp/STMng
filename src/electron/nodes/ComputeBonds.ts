@@ -290,40 +290,6 @@ export class ComputeBonds extends NodeCore {
 			changed = this.markConnectedTo(AddType.added, AddType.outside, AddType.added);
 		}
 	}
-/*
-	private dump(): void {
-
-		console.log("----");
-		for(const [center, connected] of this.bondsList) {
-
-			let a1 = 0;
-			let a2 = 0;
-			let i1 = 0;
-			for(const idx of connected) {
-
-				switch(this.addType[idx]) {
-				case AddType.added:
-					++a1;
-					break;
-				case AddType.added2:
-					++a2;
-					break;
-				case AddType.inside:
-					++i1;
-					break;
-				case AddType.outside:
-					break;
-				case AddType.removed:
-					break;
-				}
-			}
-			if(a1+a2+i1 !== 3) continue;
-
-			const three = a1+a2+i1 >= 3 ? "*" : "";
-			console.log(center, "A".repeat(a1) + "B".repeat(a2) + "I".repeat(i1) + "O".repeat(connected.length-a1-a2-i1), three);
-		}
-	}
-*/
 
 	/**
 	 * Leave outside atoms that could create a polyhedra with inside atoms
